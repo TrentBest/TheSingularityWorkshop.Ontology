@@ -1,0 +1,11 @@
+(() => {
+const examples={
+scalar:{kicker:"SIMPLE ADDRESS SPACE",title:"A single integer can be enough.",description:"A compact OntologyIndex can remain scalar when the model needs only one dimension. No universal layer count is imposed.",code:"OntologyIndex(42)",foot:"Rank: 1 · Scalar: yes · Meaning comes from the owning ontology.",values:["42"],caption:"ONE INTEGER"},
+space:{kicker:"ORDERED COORDINATES",title:"Dimensions add context.",description:"An ontology can choose an ordered coordinate tuple. Rank is determined by that model, not by a global restriction in the generic contract.",code:"OntologyIndex.Create(2, 14, 7, 3)",foot:"Rank: 4 · Scalar: no · Coordinate order is significant.",values:["02","14","07","03"],caption:"FOUR DIMENSIONS"},
+nested:{kicker:"INDEPENDENT IDENTITIES",title:"Knowledge worlds can coexist.",description:"An OntologySet can hold multiple definitions keyed by ontology identity and version. No single definition is silently made universal.",code:"OntologySet → (42, 1.0.0) · (73, 2.1.0)",foot:"Registry: local in-memory contract · Not a distributed service.",values:["42","73"],caption:"SEPARATE ONTOLOGIES"}
+};
+const buttons=[...document.querySelectorAll("[data-world]")],visual=document.getElementById("visual");
+const fields={kicker:document.getElementById("kicker"),title:document.getElementById("world-title"),description:document.getElementById("world-description"),code:document.getElementById("world-code"),foot:document.getElementById("world-foot")};
+function select(key){const item=examples[key];if(!item)return;buttons.forEach(b=>{const active=b.dataset.world===key;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});Object.entries(fields).forEach(([k,n])=>n.textContent=item[k]);visual.replaceChildren();item.values.forEach(v=>{const b=document.createElement("b");b.textContent=v;visual.append(b);});const c=document.createElement("small");c.textContent=item.caption;visual.append(c);}
+buttons.forEach(b=>b.addEventListener("click",()=>select(b.dataset.world)));
+})();
