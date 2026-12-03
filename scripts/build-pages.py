@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Build and validate the static Ontology Archive Pages artifact."""
+import json, os, shutil, sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse
+ROOT=Path(__file__).resolve().parents[1]
+SOURCE=ROOT/"site"
+OUTPUT=ROOT/"_site"
+class Audit(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.lang=False; self.title=False; self.title_open=False; self.title_text=False; self.refs=[]; self.bad_images=[]
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=="html": self.lang=bool(a.get("lang"))
+        if tag=="title": self.title_open=True
+        if tag=="img" and "alt" not in a: self.bad_images.append(a.get("src","unknown"))
+        for key in ("href","src"):
+            value=a.get(key)
+            if not value: continue
+            parsed=urlparse(value)
+            if parsed.scheme or parsed.netloc or value.startswith("#"): continue
+            if parsed.path: self.refs.append(parsed.path)
+    def handle_endtag(self,tag):
+        if tag=="title": self.title_open=False; self.title=True
+    def handle_data(self,data):
+        if self.title_open and data.strip(): self.title_text=True
+def main():
+    if not SOURCE.is_dir(): print("Missing site source directory",file=sys.stderr); return 1
+    if OUTPUT.exists(): shutil.rmtree(OUTPUT)
+    shutil.copytree(SOURCE,OUTPUT)
+    index=OUTPUT/"index.html"
+    if not index.is_file(): print("Missing site/index.html",file=sys.stderr); return 1
+    audit=Audit(); audit.feed(index.read_text(encoding="utf-8")); errors=[]
+    if not audit.lang: errors.append("Root HTML element must declare lang.")
+    if not audit.title or not audit.title_text: errors.append("Document must have a non-empty title.")
+    if audit.bad_images: errors.append("Images missing alt text: "+", ".join(audit.bad_images))
+    for ref in audit.refs:
+        target=(OUTPUT/ref.lstrip("/")).resolve()
+        if not target.is_relative_to(OUTPUT.resolve()): errors.append(f"Reference escapes artifact: {ref}")
+        elif not target.is_file(): errors.append(f"Broken local reference: {ref}")
+    for name in ("styles.css","archive.js"):
+        if not (OUTPUT/name).is_file(): errors.append(f"Missing required asset: {name}")
+    if errors:
+        print("Pages validation failed:",file=sys.stderr)
+        for error in errors: print(" - "+error,file=sys.stderr)
+        return 1
+    repo=os.getenv("GITHUB_REPOSITORY","TrentBest/TheSingularityWorkshop.Ontology")
+    run=os.getenv("GITHUB_RUN_ID","local")
+    metadata={"repository":repo,"sourceRef":os.getenv("GITHUB_REF","local"),"sourceSha":os.getenv("GITHUB_SHA","working-tree"),"workflowRunId":run,"workflowRunAttempt":os.getenv("GITHUB_RUN_ATTEMPT","1"),"workflowRunUrl":f"{os.getenv('GITHUB_SERVER_URL','https://github.com')}/{repo}/actions/runs/{run}","artifact":"ontology-archive-static-site","status":"built-and-validated","note":"Build provenance only; not a domain test result or deployment authorization."}
+    (OUTPUT/"build-info.json").write_text(json.dumps(metadata,indent=2)+"\n",encoding="utf-8")
+    print(f"Validated index.html and {len(audit.refs)} local references. Artifact: {OUTPUT}")
+    return 0
+if __name__=="__main__": raise SystemExit(main())
