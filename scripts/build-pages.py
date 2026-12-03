@@ -36,6 +36,7 @@ def main():
     if not audit.title or not audit.title_text: errors.append("Document must have a non-empty title.")
     if audit.bad_images: errors.append("Images missing alt text: "+", ".join(audit.bad_images))
     for ref in audit.refs:
+        if ref == "build-info.json": continue  # generated later in this build
         target=(OUTPUT/ref.lstrip("/")).resolve()
         if not target.is_relative_to(OUTPUT.resolve()): errors.append(f"Reference escapes artifact: {ref}")
         elif not target.is_file(): errors.append(f"Broken local reference: {ref}")
