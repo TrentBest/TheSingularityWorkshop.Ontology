@@ -1,6 +1,6 @@
 # Ontology Archive Pages experience
 
-The Ontology Archive is the repository's visitor-facing destination in the shared Singularity Workshop. Its premise is **meaning becomes addressable**: visitors inspect semantic identity, ontology versions, scalar or N-dimensional indexes, qualified addresses, and typed relationships before following links to repositories that own a manifestation.
+The Ontology Archive is the repository's visitor-facing destination in the shared Singularity Workshop. Its premise is **meaning becomes addressable**: visitors inspect semantic identity, ontology versions, scalar or N-dimensional indexes, qualified addresses, and predicate-labelled relationships before following links to repositories that own a manifestation.
 
 ## StoryBuilder alignment
 
@@ -13,6 +13,8 @@ Coordination: [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issue
 ## Technical content represented
 
 The walkthrough reflects the repository's current contracts: independently versioned ontology definitions; scalar or ordered N-dimensional indexes; addresses qualified by ontology ID/version; relationships between addresses; coexisting definitions through OntologySet; and the canonical nine-position Workshop profile.
+
+The current `OntologyRelationship` contract stores a source address, a string predicate, and a target address; validation requires valid endpoints and a non-empty predicate. The core does not yet define a controlled predicate vocabulary, typed domain/range constraints, or relationship-specific cardinality rules. The Archive therefore describes these as predicate-labelled relationships, not as a fully typed relationship system.
 
 Examples are illustrative. They are not loaded from a live registry. The static site does not implement query, inference, graph traversal, provider discovery, or runtime execution. Automatic behavior inheritance/provider resolution remains design work, not a delivered capability of this package.
 
