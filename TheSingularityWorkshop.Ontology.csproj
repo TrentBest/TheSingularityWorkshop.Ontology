@@ -10,8 +10,8 @@
     <Version>0.1.0-alpha.3</Version>
     <Authors>TheSingularityWorkshop</Authors>
     <Company>The Singularity Workshop</Company>
-    <Description>Independent ontology definitions, semantic addresses, relationships, and interoperable ontology composition.</Description>
-    <PackageTags>ontology;semantic-address;microbundle;composition;knowledge-model</PackageTags>
+    <Description>Independent ontology definitions, semantic addresses, indexes, and predicate-labelled relationships.</Description>
+    <PackageTags>ontology;semantic-address;classification;microbundle;knowledge-model</PackageTags>
     <RepositoryUrl>https://github.com/TrentBest/TheSingularityWorkshop.Ontology</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/TrentBest/TheSingularityWorkshop.Ontology</PackageProjectUrl>
