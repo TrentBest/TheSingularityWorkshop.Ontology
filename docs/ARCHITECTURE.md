@@ -51,7 +51,7 @@ FSM_COS composes the resulting pieces without owning their ontology.
                  (behavior / UI / render)
 ```
 
-The important boundary is that the semantic address does not itself contain the implementation. It identifies meaning. A relationship can connect that meaning to an implementation owned elsewhere.
+The important boundary is that the semantic address does not itself contain the implementation. It identifies meaning. A predicate-labelled relationship can connect that meaning to an implementation owned elsewhere. The current predicate is a non-empty string; domain-specific semantics and constraints remain the consumer's responsibility.
 
 
 
@@ -94,7 +94,7 @@ The current package deliberately separates five kinds of semantic information:
 | `OntologyIndexSpace` | What bounded coordinate space exists, and how can coordinates be mapped to dense offsets? | Whether dense storage should be used |
 | `OntologyRange` | Which half-open semantic interval belongs to one ontology version? | Physical placement or storage |
 | `OntologyCoverage` | Which opaque server identifier is associated with a semantic interval? | Server discovery, routing, availability, or persistence |
-| `OntologyRelationship` | How are two semantic addresses related? | What the predicate means to a particular domain |
+| `OntologyRelationship` | Which two semantic addresses are connected by a non-empty string predicate? | Controlled predicate identity, domain/range constraints, cardinality, endpoint registration, or traversal |
 
 `OntologySet` provides the runtime registry for independently versioned definitions without declaring a universal ontology. `WorkshopOntologySchema` provides the canonical nine-layer names/order and validates nine-coordinate address creation without restricting generic ontology definitions.
 
