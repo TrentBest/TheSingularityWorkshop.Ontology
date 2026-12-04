@@ -101,7 +101,7 @@ Several structures must remain distinct:
 
 - **Classification:** the nine-position coordinate that locates a concept in the canonical semantic scheme.
 - **Identity:** the qualified ontology identity and version that make an address unambiguous.
-- **Relationships:** typed or named edges connecting addresses, including cross-ontology links.
+- **Relationships:** predicate-labelled edges connecting addresses, including cross-ontology links. The current `OntologyRelationship` stores a string predicate and validates only that it is non-empty; it does not enforce predicate identity, domain/range, cardinality, or traversal semantics.
 - **Composition:** the graph of MicroBundles and capabilities that a runtime assembles.
 - **Context:** environment, experience, configuration, and other conditions under which meaning is interpreted or behavior occurs.
 - **Manifestation:** a provider, behavior, rendering, simulation, document, or other concrete realization.
