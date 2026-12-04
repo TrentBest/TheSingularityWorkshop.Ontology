@@ -68,6 +68,50 @@ A cycle is a property of the composition-reference graph, not of the classificat
 
 This does not require creating a new repository now. First prove the contract with an actual consumer. The resolver can initially be an application-owned service over an in-memory set if that is all the consumer needs.
 
+## Concrete walkthrough — a curated bird knowledge world
+
+This example is **illustrative design material**, not a statement that these ontology records, scene contracts, recognition services, or resolver APIs exist today.
+
+Assume an expert-curated *Bird Field Guide* knowledge view needs to draw on a separately maintained *Avian Taxonomy* ontology:
+
+| Record | Illustrative identity | Responsibility |
+|---|---|---|
+| Parent ontology | `BirdFieldGuide`, version `1.0.0` | Curated semantic view for the field guide's subject area |
+| Child ontology | `AvianTaxonomy`, version `3.2.1` | Independently maintained taxonomic definitions |
+| Composition reference | `BirdFieldGuide → (AvianTaxonomy, 3.2.1)` | Exact, version-qualified semantic dependency |
+| Observation | `Observation-42` | A camera event and its captured evidence; not a taxonomic fact |
+| Candidate match | `Candidate-42-A` | A proposed species match with confidence and supporting evidence; not a verified assertion |
+| Curated experience | `BirdIdentificationLesson` | A StoryBuilder-authored learning scene that references selected semantic material and source artifacts |
+
+The parent does not absorb the child's taxonomy. It points to the exact child identity and version. A second parent, such as *Wetland Ecology*, may reference the same child version independently. A later AvianTaxonomy release does not silently change either parent's meaning: each parent continues to select its recorded version until an explicit edit changes that reference.
+
+The camera path is separate from composition:
+
+1. A perception system records an observation and its evidence.
+2. It proposes one or more candidate matches, retaining uncertainty and provenance.
+3. A domain-owned verification process may accept, reject, or leave a candidate unresolved.
+4. A curated StoryBuilder experience selects and presents the relevant verified material, while preserving links to the exact semantic source and supporting artifacts.
+5. A resolver, if a consumer needs one, obtains the exact ontology definitions and checks the composition-reference graph. It does not convert an observation or confidence score into truth.
+
+This produces several distinct links, each with a different meaning:
+
+- **Composition edge:** BirdFieldGuide references AvianTaxonomy version 3.2.1.
+- **Classification placement:** a taxon is positioned within the taxonomy's own classification model.
+- **Semantic relationship:** two addresses are connected by a predicate whose semantics must be defined by an appropriate contract; the current core stores only a string predicate.
+- **Evidence link:** an observation or assertion points to the evidence and provenance supporting it.
+- **Experience reference:** the lesson selects semantic material and artifacts for presentation; StoryBuilder owns the authored scene and narrative choices.
+
+Do not represent these five links with one generic parent/child edge. Doing so would conflate version selection, taxonomy, semantic claims, evidentiary support, and authored presentation.
+
+### Expected failure cases in this walkthrough
+
+- If BirdFieldGuide requests AvianTaxonomy 3.2.1 and only 3.2.2 is available, resolution fails with the missing exact version; it does not substitute 3.2.2.
+- If the taxonomy contains a reference back to BirdFieldGuide, the resolver reports the cycle path and stops.
+- If the camera evidence supports two plausible species, both remain candidates until a domain verification process resolves them; the composition graph does not decide the identification.
+- If the lesson references an older semantic version, its authored reference remains explicit. A migration to a newer version is a reviewed content change, not an implicit resolver upgrade.
+
+The example is useful only if a real consumer can name the exact parent, child, version-selection need, and navigation operation. Until then, keep this as a design test, not an API specification.
+
 ## Consumer evidence and current limits
 
 A limited GitHub code-search pass for `OntologyAddress` across the indexed default branches of StoryBuilder, MicroBundleRepository, FSM_COS, FSM_Execution, Physics, and SURPS returned no matches. This is **not proof that no consumer exists**: code search is index- and default-branch-scoped, and it does not inspect every development branch or every possible reference form.
