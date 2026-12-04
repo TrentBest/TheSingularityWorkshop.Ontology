@@ -49,7 +49,7 @@ provider MicroBundles
 FSM_COS composition for an Experience
 ```
 
-The inherited set should be derived from explicit semantic generalization/specialization relationships, not from comparing raw integer coordinates or assuming that every adjacent layer automatically implies inheritance. Classification answers where a concept is placed; a typed relationship or declared rule must establish which concepts inherit from which others.
+The inherited set should be derived from explicit semantic generalization/specialization relationships, not from comparing raw integer coordinates or assuming that every adjacent layer automatically implies inheritance. Classification answers where a concept is placed; an explicitly defined semantic relationship or declared rule must establish which concepts inherit from which others. The current core relationship predicate is an opaque string; it does not yet enforce a controlled vocabulary or inheritance semantics.
 
 An asset instance should normally reference its concept and explicit specializations. It should not copy every inherited behavior association into its own data. This avoids duplicated declarations and lets a corrected or extended ontology association benefit all applicable assets.
 
