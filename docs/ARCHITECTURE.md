@@ -274,6 +274,10 @@ MicroBundleDomain
 
 This is a feature, not an incomplete state.
 
+## Nested ontology composition boundary
+
+The proposed ownership and resolution boundary is documented in [Nested Ontology Composition](NESTED-ONTOLOGY-DESIGN.md). Ontology should own an exact version-qualified reference contract if a real consumer requires one; recursive retrieval, graph resolution, cycle detection, storage, and caching remain outside the core package. No composition-reference or resolver API is implemented today.
+
 ## Evolution
 
 The preferred progression is:
