@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "repository": "TrentBest/TheSingularityWorkshop.Ontology",
+  "domain": "Reusable semantic identity, ontology definitions and versions, semantic addresses, indexes, classifications, and predicate-labelled relationships.",
+  "participationStatus": "integrated-not-enrolled",
+  "contributionType": [
+    "semantic-contracts",
+    "ontology-provider"
+  ],
+  "contributionSummary": "Provides optional, reusable semantic contracts that SURPS may reference: independently identified and versioned ontology definitions, scalar and N-dimensional indexes, qualified semantic addresses, and predicate-labelled relationships. Ontology does not own SURPS CORE rules, roleplaying-specific ontology or rulebook identity, character/action resolution, narrative canon, physical truth, or runtime execution. The repository contributes semantic infrastructure to the SURPS Entity Compendium; any broader sourcebook ownership remains subject to SURPS review. No runtime dependency or package release is implied.",
+  "cataloguePath": "docs/books/index.md",
+  "books": [],
+  "rulebookCoordination": {
+    "authorityRepository": "TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem",
+    "authorityBranch": "development",
+    "masterBacklogPath": ".surps/rulebook-backlog.json",
+    "masterMapPath": "docs/rulebook-backlog/index.md",
+    "participationContractPath": "docs/repository-participation.md",
+    "canonicalParticipationStandard": "https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/docs/repository-participation.md",
+    "ownershipClaimTemplate": "https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/.github/ISSUE_TEMPLATE/rulebook-owner-sign-in.yml",
+    "repositoryEnrollmentTemplate": "https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/.github/ISSUE_TEMPLATE/surps-repository-participation.yml",
+    "coordinationIssue": "https://github.com/TrentBest/TheSingularityWorkshop.Ontology/issues/10",
+    "policy": "Ontology contributes optional semantic contracts and remains authoritative for its implementation and evidence. SURPS owns shared roleplaying ontology, CORE rules, rulebook identity, LOD selection, and composition. The central Entity Compendium lists Ontology as a contributor; no book ownership is claimed here. A proposed Languages, Scripts, and Communication work item lists Ontology as a candidate owner only; scope and ownership require independent SURPS review before any sourcebook is created. No runtime dependency, NuGet publication, or release is implied."
+  },
+  "admissionReadiness": {
+    "status": "blocked",
+    "blockers": [
+      "SURPS must independently verify the final development-branch manifest and catalogue blob SHAs and update the central registry; this declaration does not enroll the repository.",
+      "The central Entity Compendium contribution and the proposed Languages, Scripts, and Communication candidate-owner boundary require SURPS review.",
+      "No Ontology-owned SURPS sourcebook is currently declared; no sourcebook ID, descriptor, cover, or canonical source path has been invented.",
+      "The repository build/test workflow must validate these documentation additions before CI evidence can be claimed."
+    ]
+  }
+}
