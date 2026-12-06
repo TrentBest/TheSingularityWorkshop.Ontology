@@ -38,7 +38,7 @@ A navigation link is not a package dependency. The Archive adds no runtime depen
 
 The site source is in site/. scripts/build-pages.py copies it into _site/, validates the document language/title and local asset references, and writes build-info.json with exact source ref/SHA and workflow-run provenance.
 
-.github/workflows/pages.yml builds and validates pull requests and development changes; uploads the validated artifact; never deploys pull requests; and delegates deployment to the CiAi reusable workflow pinned to immutable commit 1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf. Deployment is serialized without cancelling an in-progress publication.
+.github/workflows/pages.yml builds and validates pull requests and development pushes, then uploads the validated artifact. Pull requests never deploy. Push-triggered runs also never deploy: the deploy job is restricted to an explicit `workflow_dispatch` on `development` with the boolean input `deploy: true`. This manual gate is deliberate; a successful build or artifact upload is not publication authorization. When explicitly dispatched, deployment is serialized without cancelling an in-progress publication and delegates to the CiAi reusable workflow pinned to immutable commit `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
 
 CiAi's reusable deployer deploys the caller's already-built artifact; it does not build this site. The broader CiAi Pages policy/host-adapter work in [CiAi #91](https://github.com/TrentBest/TheSingularityWorkshop.CiAi/issues/91) is separate and is not represented as complete.
 
