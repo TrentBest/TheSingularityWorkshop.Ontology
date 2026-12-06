@@ -7,6 +7,12 @@ on:
     branches: [development]
     paths: ["site/**","scripts/build-pages.py",".github/workflows/pages.yml","docs/PAGES-EXPERIENCE.md"]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Publish the validated Pages artifact through CiAi"
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 concurrency:
@@ -35,7 +41,7 @@ jobs:
         with:
           path: _site
   deploy:
-    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/development' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && github.ref == 'refs/heads/development' }}
     needs: build
     permissions:
       contents: read
