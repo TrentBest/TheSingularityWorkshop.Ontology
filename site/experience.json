@@ -1,0 +1,111 @@
+{
+  "destinationId": "ontology.archive",
+  "repository": "TrentBest/TheSingularityWorkshop.Ontology",
+  "purpose": "Explore optional semantic contracts for ontology identity, versions, indexes, addresses, relationships, ranges, and placement-neutral coverage.",
+  "ownership": {
+    "owns": [
+      "Ontology definitions and versions",
+      "Semantic indexes and bounded coordinate spaces",
+      "Qualified semantic addresses",
+      "Predicate-labelled relationships",
+      "Half-open semantic ranges and coverage metadata"
+    ],
+    "doesNotOwn": [
+      "Narrative canon or authored scenes",
+      "Domain-specific facts and records",
+      "Physical storage, server discovery, or routing",
+      "Provider resolution, inference, graph traversal, or runtime execution"
+    ]
+  },
+  "beats": [
+    {
+      "id": "arrival",
+      "title": "A world is more than its name.",
+      "claim": "fictional framing"
+    },
+    {
+      "id": "purpose",
+      "title": "Identity before interpretation.",
+      "claim": "implemented"
+    },
+    {
+      "id": "composition",
+      "title": "Independent worlds. Connected meaning.",
+      "claim": "implemented"
+    },
+    {
+      "id": "proof",
+      "title": "Small contracts. Exact guarantees.",
+      "claim": "implemented"
+    },
+    {
+      "id": "handoff",
+      "title": "The Archive is yours to explore.",
+      "claim": "fictional framing"
+    }
+  ],
+  "proof": [
+    {
+      "claim": "Ontology contracts and validation",
+      "classification": "implemented",
+      "source": "OntologyAddress.cs; OntologyDefinition.cs; OntologyIndex.cs; OntologyIndexSpace.cs; OntologyRange.cs; OntologyCoverage.cs; OntologyRelationship.cs; OntologySet.cs"
+    },
+    {
+      "claim": "Build/test/source-integration status",
+      "classification": "verified-per-exact-workflow-run",
+      "source": ".github/workflows/build.yml"
+    },
+    {
+      "claim": "Archive selector examples",
+      "classification": "illustrative",
+      "source": "site/archive.js"
+    },
+    {
+      "claim": "Nested composition resolver, typed predicate vocabulary, traversal, inference, provider resolution",
+      "classification": "planned",
+      "source": "docs/NESTED-ONTOLOGY-DESIGN.md"
+    }
+  ],
+  "interactionMode": "domain-specific-instrument",
+  "controls": {
+    "keyboard": [
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+      "Escape"
+    ],
+    "buttons": [
+      "Previous room",
+      "Next room",
+      "Replay arrival",
+      "Skip / Explore now"
+    ]
+  },
+  "accessibility": {
+    "skip": true,
+    "replay": true,
+    "reducedMotion": true,
+    "audio": "silent-by-default-no-audio-track",
+    "keyboard": true,
+    "focusVisible": true,
+    "smallViewport": true
+  },
+  "handoffs": [
+    {
+      "name": "StoryBuilder",
+      "url": "https://trentbest.github.io/StoryBuilder/",
+      "reason": "Shared narrative canon and Workshop destination continuity"
+    },
+    {
+      "name": "SURPS",
+      "url": "https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem",
+      "reason": "Roleplaying meaning, character identity, and MicroBundle composition"
+    },
+    {
+      "name": "MicroBundleDomain",
+      "url": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "reason": "Portable MicroBundle contracts"
+    }
+  ]
+}
