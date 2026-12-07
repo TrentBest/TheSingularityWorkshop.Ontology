@@ -12,7 +12,7 @@ Coordination: [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issue
 
 ## Technical content represented
 
-The walkthrough reflects the repository's current contracts: independently versioned ontology definitions; scalar or ordered N-dimensional indexes; addresses qualified by ontology ID/version; relationships between addresses; coexisting definitions through OntologySet; and the canonical nine-position Workshop profile.
+The walkthrough reflects the repository's current contracts: independently versioned ontology definitions; scalar or ordered N-dimensional indexes; dense row-major address-space mathematics through OntologyIndexSpace; addresses qualified by ontology ID/version; predicate-labelled relationships; coexisting definitions through OntologySet; validated half-open semantic intervals through OntologyRange; placement-neutral server coverage metadata through OntologyCoverage; and the canonical nine-position Workshop profile. These are separate contracts: a range orders semantic coordinates, an index space supplies optional bounded-space flattening, and coverage associates an opaque server identifier with a range without resolving or contacting that server.
 
 The current `OntologyRelationship` contract stores a source address, a string predicate, and a target address; validation requires valid endpoints and a non-empty predicate. The core does not yet define a controlled predicate vocabulary, typed domain/range constraints, or relationship-specific cardinality rules. The Archive therefore describes these as predicate-labelled relationships, not as a fully typed relationship system.
 
