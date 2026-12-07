@@ -10,6 +10,18 @@ The Archive is an institution/place in the shared Workshop story, not a second n
 
 Coordination: [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21), [StoryBuilder #17](https://github.com/TrentBest/StoryBuilder/issues/17), [Ontology #11](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/issues/11).
 
+## Shared cinematic and navigation contract
+
+The Archive now follows StoryBuilder's proposed five-beat visitor grammar: **Arrival → Purpose → Composition → Proof → Handoff**. StoryBuilder owns shared narrative continuity and the beat grammar; Ontology owns this destination's technical explanation, examples, controls, and evidence. The opening is silent by design, offers Skip / Explore now and Replay, and respects reduced-motion preferences.
+
+After arrival, the site becomes a fixed-stage room deck rather than a conventional document-scrolling page. Visitors move between the existing Archive rooms with the previous/next controls or keyboard arrows; Home and End jump to the first/last room, and Escape exits the opening. The active room can scroll internally when a narrow viewport cannot fit its content, but the document itself remains fixed. Without JavaScript, the original semantic HTML remains available as a conventional readable page.
+
+The first room includes a build trace generated from `build-info.json`. It links to the exact Actions run and source SHA that assembled the static Pages artifact. This is deliberately labelled as **Pages artifact validation**, not package build/test status or publication. The machine-readable `site/experience.json` declaration records destination identity, ownership, the five beats, proof classifications, interaction/accessibility controls, and Workshop handoffs. The builder stamps its exact source revision and Pages artifact evidence into the generated declaration.
+
+The visitor experience uses a domain-specific instrument/room interaction mode; it is not an FPS or RPG controller. No audio asset is currently included, so the experience starts silently and makes no CreatorNetwork playback or rights claim. No live ontology registry, query service, traversal, inference, or provider resolution is implied by the selector or diagrams.
+
+StoryBuilder's shared contract is proposed and coordinated through [StoryBuilder #26](https://github.com/TrentBest/StoryBuilder/issues/26). The implementation remains repository-owned and introduces no runtime dependency on StoryBuilder.
+
 ## Technical content represented
 
 The walkthrough reflects the repository's current contracts: independently versioned ontology definitions; scalar or ordered N-dimensional indexes; dense row-major address-space mathematics through OntologyIndexSpace; addresses qualified by ontology ID/version; predicate-labelled relationships; coexisting definitions through OntologySet; validated half-open semantic intervals through OntologyRange; placement-neutral server coverage metadata through OntologyCoverage; and the canonical nine-position Workshop profile. These are separate contracts: a range orders semantic coordinates, an index space supplies optional bounded-space flattening, and coverage associates an opaque server identifier with a range without resolving or contacting that server.
