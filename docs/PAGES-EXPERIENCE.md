@@ -36,7 +36,7 @@ A navigation link is not a package dependency. The Archive adds no runtime depen
 
 ## Build and deployment
 
-The site source is in site/. scripts/build-pages.py copies it into _site/, validates the document language/title and local asset references, and writes build-info.json with exact source ref/SHA and workflow-run provenance.
+The site source is in site/. scripts/build-pages.py copies it into _site/, validates the document language/title, local asset references, visible Jazz Hands signature, and exact StoryBuilder Archive return link, then writes build-info.json with exact source ref/SHA and workflow-run provenance. The single-page artifact must visibly carry the shared signature; a successful check proves the visual handshake is present, not that domain behavior is implemented.
 
 .github/workflows/pages.yml builds and validates pull requests and development pushes, then uploads the validated artifact. Pull requests never deploy. Push-triggered runs also never deploy: the deploy job is restricted to an explicit `workflow_dispatch` on `development` with the boolean input `deploy: true`. This manual gate is deliberate; a successful build or artifact upload is not publication authorization. When explicitly dispatched, deployment is serialized without cancelling an in-progress publication and delegates to the CiAi reusable workflow pinned to immutable commit `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
 
