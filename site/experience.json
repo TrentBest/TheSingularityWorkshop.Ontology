@@ -51,8 +51,8 @@
       "source": "OntologyAddress.cs; OntologyDefinition.cs; OntologyIndex.cs; OntologyIndexSpace.cs; OntologyRange.cs; OntologyCoverage.cs; OntologyRelationship.cs; OntologySet.cs"
     },
     {
-      "claim": "Build/test/source-integration status",
-      "classification": "verified-per-exact-workflow-run",
+      "claim": "Build/test/source-integration workflow definition",
+      "classification": "implemented",
       "source": ".github/workflows/build.yml"
     },
     {
