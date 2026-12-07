@@ -96,7 +96,7 @@ The current package deliberately separates five kinds of semantic information:
 | `OntologyCoverage` | Which opaque server identifier is associated with a semantic interval? | Server discovery, routing, availability, or persistence |
 | `OntologyRelationship` | Which two semantic addresses are connected by a non-empty string predicate? | Controlled predicate identity, domain/range constraints, cardinality, endpoint registration, or traversal |
 
-`OntologySet` provides the runtime registry for independently versioned definitions without declaring a universal ontology. `WorkshopOntologySchema` provides the canonical nine-layer names/order and validates nine-coordinate address creation without restricting generic ontology definitions.
+`OntologySet` provides the runtime registry for independently versioned definitions without declaring a universal ontology. Registration validates the supplied definition and snapshots its layer collection into a read-only copy, so later mutation of the caller's original list cannot silently rewrite the registered definition. This is a registry boundary, not a deep immutable ontology graph: layer records themselves are immutable value records, and the registry does not resolve nested references. `WorkshopOntologySchema` provides the canonical nine-layer names/order and validates nine-coordinate address creation without restricting generic ontology definitions.
 
 ### Definition invariants
 
