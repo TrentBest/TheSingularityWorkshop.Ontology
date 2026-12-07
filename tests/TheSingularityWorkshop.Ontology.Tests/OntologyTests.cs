@@ -265,6 +265,35 @@ public sealed class OntologyTests
     }
 
     [Fact]
+    public void Full_ulong_index_space_round_trips_the_maximum_coordinate()
+    {
+        var space = OntologyIndexSpace.FullUInt64(2);
+        var maximum = OntologyIndex.Create(ulong.MaxValue, ulong.MaxValue);
+
+        var offset = space.Flatten(maximum);
+
+        Assert.Equal((BigInteger.One << 128) - BigInteger.One, offset);
+        Assert.Equal(maximum, space.Unflatten(offset));
+    }
+
+    [Fact]
+    public void Index_space_rejects_zero_and_unrepresentable_dimension_extents()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => OntologyIndexSpace.Create(3, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new OntologyIndexSpace(BigInteger.One << 64 + 1));
+    }
+
+    [Fact]
+    public void Index_space_rejects_offsets_outside_its_cardinality()
+    {
+        var space = OntologyIndexSpace.Create(2, 3);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => space.Unflatten(BigInteger.MinusOne));
+        Assert.Throws<ArgumentOutOfRangeException>(() => space.Unflatten(space.Cardinality));
+    }
+
+    [Fact]
     public void Relationships_can_cross_ontology_boundaries()
     {
         var source = OntologyAddress.Create(1, "1.0.0", "life/animal/fish");
