@@ -10,13 +10,13 @@
     <Version>0.1.0-alpha.3</Version>
     <Authors>TheSingularityWorkshop</Authors>
     <Company>The Singularity Workshop</Company>
-    <Description>Independent ontology definitions, semantic addresses, indexes, and predicate-labelled relationships.</Description>
-    <PackageTags>ontology;semantic-address;classification;microbundle;knowledge-model</PackageTags>
+    <Description>Independent ontology definitions, semantic addresses, scalar and N-dimensional indexes, bounded row-major index spaces, predicate-labelled relationships, half-open semantic ranges, and placement-neutral coverage metadata.</Description>
+    <PackageTags>ontology;semantic-address;classification;index-space;semantic-range;coverage;microbundle;knowledge-model</PackageTags>
     <RepositoryUrl>https://github.com/TrentBest/TheSingularityWorkshop.Ontology</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/TrentBest/TheSingularityWorkshop.Ontology</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageReleaseNotes>Ontology contracts with validated layer definitions, scalar and N-dimensional indexing, semantic addressing, relationships, and address-space mathematics.</PackageReleaseNotes>
+    <PackageReleaseNotes>Ontology contracts with validated layer definitions, scalar and N-dimensional indexes, bounded row-major address-space mathematics, qualified semantic addresses, predicate-labelled relationships, half-open semantic ranges, and placement-neutral coverage metadata.</PackageReleaseNotes>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageReadmeFile>README.md</PackageReadmeFile>
