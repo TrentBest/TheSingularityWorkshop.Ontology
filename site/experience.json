@@ -107,5 +107,6 @@
       "url": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain",
       "reason": "Portable MicroBundle contracts"
     }
-  ]
+  ],
+  "interactionModeDescription": "Navigate between semantic rooms as an instrument deck: use the on-screen previous/next controls, ArrowLeft/ArrowRight, Home, End, or Escape to leave the opening."
 }
