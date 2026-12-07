@@ -161,6 +161,26 @@ public sealed class OntologyTests
     }
 
     [Fact]
+    public void Ontology_set_snapshots_layer_collections_on_registration()
+    {
+        var callerLayers = new List<OntologyLayerDefinition>
+        {
+            new(1, "Original", 0)
+        };
+        var definition = new OntologyDefinition(77, "Snapshot", "1.0.0", callerLayers);
+        var set = new OntologySet();
+
+        set.Add(definition);
+        callerLayers[0] = new OntologyLayerDefinition(2, "Mutated", 0);
+        callerLayers.Add(new OntologyLayerDefinition(3, "Added later", 1));
+
+        Assert.True(set.TryGet(77, "1.0.0", out var registered));
+        Assert.Single(registered!.Layers);
+        Assert.Equal(new OntologyLayerDefinition(1, "Original", 0), registered.Layers[0]);
+        Assert.IsNotType<List<OntologyLayerDefinition>>(registered.Layers);
+    }
+
+    [Fact]
     public void Address_is_qualified_by_ontology_identity()
     {
         var address = OntologyAddress.Create(42, "1.0.0", "/life/animal/fish/locomotion/swim");
