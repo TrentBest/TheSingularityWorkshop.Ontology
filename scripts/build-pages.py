@@ -33,6 +33,28 @@ def main():
     if not index.is_file(): print("Missing site/index.html",file=sys.stderr); return 1
     html=index.read_text(encoding="utf-8")
     audit=Audit(); audit.feed(html); errors=[]
+    required_markers = {
+        'id="cinematic"': "Five-beat cinematic arrival is required.",
+        'id="cinematic-skip"': "The arrival must offer Skip / Explore now.",
+        'id="cinematic-replay"': "The Archive must offer Replay arrival.",
+        'id="deck-controls"': "Fixed-stage room navigation is required.",
+        'id="deck-position"': "The room position indicator is required."
+    }
+    for marker, message in required_markers.items():
+        if marker not in html: errors.append(message)
+    experience_path=OUTPUT/"experience.json"
+    try:
+        experience=json.loads(experience_path.read_text(encoding="utf-8"))
+        for key in ("destinationId","repository","purpose","ownership","beats","proof","interactionMode","controls","accessibility","handoffs"):
+            if key not in experience: errors.append(f"Experience declaration is missing '{key}'.")
+        if len(experience.get("beats", [])) != 5: errors.append("Experience declaration must define the five shared cinematic beats.")
+        allowed_claims={"implemented","verified-per-exact-workflow-run","illustrative","planned","fictional framing"}
+        for proof in experience.get("proof", []):
+            if proof.get("classification") not in allowed_claims:
+                errors.append(f"Unsupported proof classification: {proof.get('classification')!r}")
+    except (OSError, json.JSONDecodeError) as error:
+        errors.append(f"Experience declaration is missing or invalid: {error}")
+
     if not audit.lang: errors.append("Root HTML element must declare lang.")
     if not audit.title or not audit.title_text: errors.append("Document must have a non-empty title.")
     if audit.bad_images: errors.append("Images missing alt text: "+", ".join(audit.bad_images))
@@ -53,6 +75,9 @@ def main():
     run=os.getenv("GITHUB_RUN_ID","local")
     metadata={"repository":repo,"sourceRef":os.getenv("GITHUB_REF","local"),"sourceSha":os.getenv("GITHUB_SHA","working-tree"),"workflowRunId":run,"workflowRunAttempt":os.getenv("GITHUB_RUN_ATTEMPT","1"),"workflowRunUrl":f"{os.getenv('GITHUB_SERVER_URL','https://github.com')}/{repo}/actions/runs/{run}","artifact":"ontology-archive-static-site","status":"built-and-validated","note":"Build provenance only; not a domain test result or deployment authorization."}
     (OUTPUT/"build-info.json").write_text(json.dumps(metadata,indent=2)+"\n",encoding="utf-8")
+    experience["sourceRevision"]=metadata["sourceSha"]
+    experience["buildEvidence"]={"classification":"verified","scope":"static Pages artifact assembly and validation only","workflowRunUrl":metadata["workflowRunUrl"],"workflowRunId":run,"artifact":metadata["artifact"]}
+    (OUTPUT/"experience.json").write_text(json.dumps(experience,indent=2)+"\n",encoding="utf-8")
     print(f"Validated index.html and {len(audit.refs)} local references. Artifact: {OUTPUT}")
     return 0
 if __name__=="__main__": raise SystemExit(main())
