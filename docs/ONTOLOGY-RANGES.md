@@ -22,7 +22,7 @@ The interval is **[Start, End)**. The start is included; the end is not. Adjacen
 
 Both endpoints must be valid addresses belonging to the declared ontology identity and version. Their N-dimensional indexes must have equal rank, and the start coordinate must precede the end coordinate in lexicographic coordinate order (dimension 0 first).
 
-Use OntologyRange.Contains(address) to test membership. It includes the start, excludes the end, and returns false for addresses qualified by another ontology/version or with a different coordinate rank.
+**Membership is coordinate-based, not path-based.** `Contains(address)` includes the start coordinate, excludes the end coordinate, and returns false for addresses qualified by another ontology/version or with a different coordinate rank. The address's semantic `Path` is descriptive and does not participate in ordering or membership: two paths with the same ontology identity, version, rank, and in-range coordinates are both inside the interval. This is an intentional coordinate-range contract, not a hierarchical path-prefix query.
 
 The range does not infer dimension extents or flatten coordinates. If a consumer needs bounded-space membership or row-major offsets, it can use `OntologyIndexSpace` separately. The range's ordering contract is coordinate ordering, not physical placement ordering.
 
