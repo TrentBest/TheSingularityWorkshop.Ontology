@@ -13,8 +13,15 @@ public sealed class OntologySet
         ArgumentNullException.ThrowIfNull(definition);
         definition.Validate();
 
-        var key = (definition.Id, definition.Version);
-        if (!_definitions.TryAdd(key, definition))
+        // A registry entry must not change when the caller later mutates
+        // the collection originally supplied to OntologyDefinition.
+        var snapshot = definition with
+        {
+            Layers = Array.AsReadOnly(definition.Layers.ToArray())
+        };
+
+        var key = (snapshot.Id, snapshot.Version);
+        if (!_definitions.TryAdd(key, snapshot))
             throw new InvalidOperationException(
                 $"Ontology '{definition.Name}' with identity {definition.Id}@{definition.Version} is already registered.");
     }
