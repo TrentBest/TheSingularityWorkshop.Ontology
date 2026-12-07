@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build and validate the static Ontology Archive Pages artifact."""
-import json, os, shutil, sys
+import json, os, shutil, subprocess, sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -65,8 +65,23 @@ def main():
         target=(OUTPUT/ref.lstrip("/")).resolve()
         if not target.is_relative_to(OUTPUT.resolve()): errors.append(f"Reference escapes artifact: {ref}")
         elif not target.is_file(): errors.append(f"Broken local reference: {ref}")
-    for name in ("styles.css","archive.js"):
+    for name in ("styles.css","archive.js","experience.json"):
         if not (OUTPUT/name).is_file(): errors.append(f"Missing required asset: {name}")
+    if (OUTPUT/"archive.js").is_file():
+        node=shutil.which("node")
+        if node is None:
+            errors.append("Node.js is required to syntax-check the Archive interaction script.")
+        else:
+            result=subprocess.run([node,"--check",str(OUTPUT/"archive.js")],capture_output=True,text=True)
+            if result.returncode != 0: errors.append("Archive JavaScript syntax check failed: "+result.stderr.strip())
+    if (OUTPUT/"styles.css").is_file():
+        stylesheet=(OUTPUT/"styles.css").read_text(encoding="utf-8")
+        if "prefers-reduced-motion:reduce" not in stylesheet and "prefers-reduced-motion: reduce" not in stylesheet:
+            errors.append("Archive styles must respect prefers-reduced-motion.")
+    if (OUTPUT/"archive.js").is_file():
+        script=(OUTPUT/"archive.js").read_text(encoding="utf-8")
+        for marker in ("cinematic-skip","cinematic-replay","ArrowRight","ArrowLeft","build-info.json"):
+            if marker not in script: errors.append(f"Archive interaction script is missing required behavior marker: {marker}")
     if errors:
         print("Pages validation failed:",file=sys.stderr)
         for error in errors: print(" - "+error,file=sys.stderr)
