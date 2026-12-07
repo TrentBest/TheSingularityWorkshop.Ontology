@@ -2,7 +2,9 @@ namespace TheSingularityWorkshop.Ontology;
 
 /// <summary>
 /// Describes a half-open, placement-independent interval in one versioned
-/// ontology. The start is included and the end is excluded.
+/// ontology. Membership is ordered by index coordinates; semantic paths are
+/// descriptive address components and do not participate in range comparison.
+/// The start is included and the end is excluded.
 /// </summary>
 public sealed record OntologyRange(
     ulong OntologyId,
@@ -36,7 +38,11 @@ public sealed record OntologyRange(
             throw new ArgumentException("The inclusive start coordinate must precede the exclusive end coordinate.");
     }
 
-    /// <summary>Returns whether an address is inside this half-open semantic interval.</summary>
+    /// <summary>
+    /// Returns whether an address is inside this half-open coordinate interval.
+    /// The semantic path is not considered; ontology identity, version, rank,
+    /// and lexicographic index coordinates determine membership.
+    /// </summary>
     public bool Contains(OntologyAddress address)
     {
         Validate();
