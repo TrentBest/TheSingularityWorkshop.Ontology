@@ -28,9 +28,9 @@ const count=byId("cinematic-count"),kicker=byId("cinematic-kicker"),title=byId("
 const prefersReduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function paintBeat(){const b=beatData[beat];kicker.textContent=b[0];title.textContent=b[1];line.textContent=b[2];count.textContent=String(beat+1).padStart(2,"0")+" / 05";[...progress.children].forEach((n,i)=>n.classList.toggle("current",i===beat));}
 function stopTimer(){if(timer!==null){clearTimeout(timer);timer=null;}}
-function schedule(){stopTimer();if(!prefersReduced&&intro.classList.contains("visible"))timer=setTimeout(()=>{if(beat<4){beat++;paintBeat();schedule();}else enterRoom(0);},4500);}
+function schedule(){stopTimer();if(!prefersReduced&&intro.classList.contains("visible"))timer=setTimeout(()=>{if(beat<4){beat++;paintBeat();schedule();}else enterRoom(0,true);},4500);}
 function showIntro(){stopTimer();beat=0;paintBeat();intro.classList.add("visible");intro.setAttribute("aria-hidden","false");byId("cinematic-skip").focus();schedule();}
-function enterRoom(index){stopTimer();intro.classList.remove("visible");intro.setAttribute("aria-hidden","true");document.body.classList.add("archive-deck");room=Math.max(0,Math.min(index,rooms.length-1));rooms.forEach((node,i)=>{node.classList.toggle("active",i===room);node.setAttribute("aria-hidden",String(i!==room));});byId("deck-position").textContent="ROOM "+String(room+1).padStart(2,"0")+" / "+String(rooms.length).padStart(2,"0");byId("deck-previous").disabled=room===0;byId("deck-next").disabled=room===rooms.length-1;byId("deck-previous").setAttribute("aria-disabled",String(room===0));byId("deck-next").setAttribute("aria-disabled",String(room===rooms.length-1));rooms[room].scrollTop=0;}
+function enterRoom(index,focusRoom=false){stopTimer();intro.classList.remove("visible");intro.setAttribute("aria-hidden","true");document.body.classList.add("archive-deck");room=Math.max(0,Math.min(index,rooms.length-1));rooms.forEach((node,i)=>{node.classList.toggle("active",i===room);node.setAttribute("aria-hidden",String(i!==room));});byId("deck-position").textContent="ROOM "+String(room+1).padStart(2,"0")+" / "+String(rooms.length).padStart(2,"0");byId("deck-previous").disabled=room===0;byId("deck-next").disabled=room===rooms.length-1;byId("deck-previous").setAttribute("aria-disabled",String(room===0));byId("deck-next").setAttribute("aria-disabled",String(room===rooms.length-1));rooms[room].scrollTop=0;if(focusRoom){const target=rooms[room].querySelector("h1,h2,h3")||rooms[room];target.setAttribute("tabindex","-1");target.focus({preventScroll:true});}}
 function move(delta){enterRoom(room+delta);}
 function addBuildConsole(){
  const host=document.querySelector(".hero-copy");if(!host)return;
@@ -45,13 +45,13 @@ function addBuildConsole(){
  }).catch(()=>{byId("build-state").textContent="Local preview · provenance not available";byId("build-source").textContent="Open Pages workflow history ↗";});
 }
 byId("cinematic-previous").addEventListener("click",()=>{if(beat>0){beat--;paintBeat();schedule();}});
-byId("cinematic-next").addEventListener("click",()=>{if(beat<4){beat++;paintBeat();schedule();}else enterRoom(0);});
-byId("cinematic-skip").addEventListener("click",()=>enterRoom(0));
+byId("cinematic-next").addEventListener("click",()=>{if(beat<4){beat++;paintBeat();schedule();}else enterRoom(0,true);});
+byId("cinematic-skip").addEventListener("click",()=>enterRoom(0,true));
 byId("deck-previous").addEventListener("click",()=>move(-1));
 byId("deck-next").addEventListener("click",()=>move(1));
 byId("cinematic-replay").addEventListener("click",showIntro);
 document.addEventListener("keydown",event=>{
- if(intro.classList.contains("visible")){if(event.key==="Escape"){event.preventDefault();enterRoom(0);}return;}
+ if(intro.classList.contains("visible")){if(event.key==="Escape"){event.preventDefault();enterRoom(0,true);}return;}
  if(!document.body.classList.contains("archive-deck"))return;
  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))return;
  if(event.key==="ArrowRight"){event.preventDefault();move(1);}
