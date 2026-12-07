@@ -31,10 +31,13 @@ def main():
     shutil.copytree(SOURCE,OUTPUT)
     index=OUTPUT/"index.html"
     if not index.is_file(): print("Missing site/index.html",file=sys.stderr); return 1
-    audit=Audit(); audit.feed(index.read_text(encoding="utf-8")); errors=[]
+    html=index.read_text(encoding="utf-8")
+    audit=Audit(); audit.feed(html); errors=[]
     if not audit.lang: errors.append("Root HTML element must declare lang.")
     if not audit.title or not audit.title_text: errors.append("Document must have a non-empty title.")
     if audit.bad_images: errors.append("Images missing alt text: "+", ".join(audit.bad_images))
+    if 'class="jazz-hands"' not in html: errors.append("The visible Jazz Hands signature is required.")
+    if 'href="https://trentbest.github.io/StoryBuilder/"' not in html: errors.append("The Jazz Hands signature must return to the StoryBuilder Archive.")
     for ref in audit.refs:
         if ref == "build-info.json": continue  # generated later in this build
         target=(OUTPUT/ref.lstrip("/")).resolve()
