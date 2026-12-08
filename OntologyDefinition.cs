@@ -29,6 +29,9 @@ public sealed record OntologyDefinition(
 
         foreach (var layer in Layers)
         {
+            if (layer is null)
+                throw new ArgumentException("Ontology layer collections cannot contain null entries.", nameof(Layers));
+
             if (layer.Id == 0)
                 throw new ArgumentOutOfRangeException(nameof(Layers), "Ontology layer identifiers must be non-zero.");
 
