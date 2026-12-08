@@ -49,7 +49,10 @@ public readonly record struct OntologyAddress(
             throw new ArgumentException("Ontology path is required.", nameof(Path));
     }
 
-    /// <summary>Returns the canonical address representation.</summary>
+    /// <summary>
+    /// Returns the path-oriented URI display for this address. The optional
+    /// integer index is intentionally omitted; this is not a lossless serializer.
+    /// </summary>
     public override string ToString() =>
         $"ontology://{OntologyId}/{OntologyVersion}/{Path.Trim('/')}";
 }
