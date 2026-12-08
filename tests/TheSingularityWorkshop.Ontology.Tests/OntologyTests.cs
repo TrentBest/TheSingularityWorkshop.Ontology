@@ -347,4 +347,19 @@ public sealed class OntologyTests
         Assert.Throws<ArgumentException>(() => invalidPredicate.Validate());
     }
 
+
+    [Fact]
+    public void Ontology_definition_rejects_null_layer_collections_and_entries()
+    {
+        var missingLayers = new OntologyDefinition(1, "MissingLayers", "1.0.0", null!);
+        Assert.Throws<ArgumentNullException>(() => missingLayers.Validate());
+
+        var nullEntry = new OntologyDefinition(
+            2,
+            "NullLayer",
+            "1.0.0",
+            new OntologyLayerDefinition[] { null! });
+        Assert.Throws<ArgumentException>(() => nullEntry.Validate());
+    }
+
 }
