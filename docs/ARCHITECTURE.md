@@ -105,11 +105,12 @@ An ontology definition requires:
 - a non-zero ontology identifier;
 - a non-empty name;
 - a non-empty version;
+- a non-null layer collection with no null entries;
 - unique, non-zero layer identifiers;
 - non-empty layer names;
 - non-negative, unique layer ordering.
 
-These invariants make the declared layer sequence unambiguous without imposing a fixed number of layers.
+Validation rejects a missing collection with `ArgumentNullException` and a null layer entry with `ArgumentException`, rather than allowing a later dereference to fail with an incidental `NullReferenceException`. These invariants make the declared layer sequence unambiguous without imposing a fixed number of layers.
 
 ### Index invariants
 
