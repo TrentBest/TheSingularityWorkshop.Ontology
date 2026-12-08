@@ -22,6 +22,8 @@ public readonly record struct OntologyAddress(
         string path,
         OntologyIndex? index = null)
     {
+        ArgumentNullException.ThrowIfNull(path);
+
         var address = new OntologyAddress(
             ontologyId,
             ontologyVersion,
