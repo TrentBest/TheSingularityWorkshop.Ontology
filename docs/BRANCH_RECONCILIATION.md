@@ -10,12 +10,12 @@ The live GitHub branch endpoint currently returns four branches:
 
 | Branch | Current head | Finding |
 |---|---|---|
-| `development` | `9e4ed277e1942add4e7ac4c37dbdcf8aeb45a143` | Active source branch |
+| `development` | `443c45e1caed7ba52ff954e53da96b9189af83d0` | Active source branch |
 | `master` | `e30b869f6e28ecd444969b05ef4c12baa5bdcabf` | Published-state branch; do not rewrite |
 | `chore/standardize-ci-ontology` | `f8b4111174d0b51f12e6fdb855679d35ad17c042` | CI-only branch; superseded by development |
 | `docs/readme-standard` | `61bb7667081b23133f95d9aceb95432c5b8fe948` | README + CI branch; superseded by development |
 
-The repository remains non-compliant with the two-branch Sith policy. The two noncanonical branches are associated with open PRs #2 and #3. Both branches are 152 commits behind development; PR #2 has one unique commit and changes only `.github/workflows/build.yml`, while PR #3 has two unique commits and changes `README.md` plus `.github/workflows/build.yml`.
+The repository remains non-compliant with the two-branch Sith policy. The two noncanonical branches are associated with open PRs #2 and #3. Both branches are 153 commits behind development; PR #2 has one unique commit and changes only `.github/workflows/build.yml`, while PR #3 has two unique commits and changes `README.md` plus `.github/workflows/build.yml`.
 
 ### Current disposition evidence
 
@@ -25,11 +25,11 @@ The repository remains non-compliant with the two-branch Sith policy. The two no
 
 ### Current master alignment
 
-The live compare of `master...development` reports **152 commits ahead and 40 commits behind** (diverged). This is not a safe fast-forward or release-baseline alignment. Preserve both refs; do not reset, force-push, merge, or otherwise rewrite `master`. Recover authoritative publication provenance before making any release-state decision.
+The live compare of `master...development` reports **153 commits ahead and 40 commits behind** (diverged). This is not a safe fast-forward or release-baseline alignment. Preserve both refs; do not reset, force-push, merge, or otherwise rewrite `master`. Recover authoritative publication provenance before making any release-state decision.
 
 ### Current validation and publication gates
 
-- Development head `9e4ed277e1942add4e7ac4c37dbdcf8aeb45a143` has a successful Build, test, and package run: [run 47981734946](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/47981734946). The .NET build/test/package job and the source-integrated MicroBundleDomain build/test job both passed.
+- Development head `443c45e1caed7ba52ff954e53da96b9189af83d0` has a successful Build, test, and package run: [run 47981734946](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/47981734946). The .NET build/test/package job and the source-integrated MicroBundleDomain build/test job both passed.
 - Sith Policy failed on the same head because the live branch inventory contains four branches rather than exactly `development` and `master`: [run 47981734911](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/47981734911).
 - The NuGet publish job remains hard-disabled in workflow code. A successful build/package artifact is not a release and does not authorize publication.
 - The Ontology Archive Pages workflow is active and its workflow file uses the pinned CiAi reusable deployer. No Pages build/deployment run was verified in this audit. Do not claim a Pages deployment has occurred.
