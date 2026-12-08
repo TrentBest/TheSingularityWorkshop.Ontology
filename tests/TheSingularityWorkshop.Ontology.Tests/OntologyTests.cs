@@ -316,6 +316,9 @@ public sealed class OntologyTests
 
         Assert.Throws<ArgumentException>(() =>
             OntologyAddress.Create(42, "1.0.0", ""));
+
+        Assert.Throws<ArgumentNullException>(() =>
+            OntologyAddress.Create(42, "1.0.0", null!));
     }
 
     [Fact]
