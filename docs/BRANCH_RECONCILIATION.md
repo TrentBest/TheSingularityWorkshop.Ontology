@@ -1,5 +1,54 @@
 # Branch Reconciliation
 
+## Live re-audit — 2026-12-07
+
+This section supersedes the historical inventory and dispositions below. It is a read-only audit of the current remote refs and workflow evidence; it does not authorize PR closure, branch deletion, ref movement, package publication, or Pages deployment.
+
+### Current remote branch inventory
+
+The live GitHub branch endpoint currently returns four branches:
+
+| Branch | Current head | Finding |
+|---|---|---|
+| `development` | `9e4ed277e1942add4e7ac4c37dbdcf8aeb45a143` | Active source branch |
+| `master` | `e30b869f6e28ecd444969b05ef4c12baa5bdcabf` | Published-state branch; do not rewrite |
+| `chore/standardize-ci-ontology` | `f8b4111174d0b51f12e6fdb855679d35ad17c042` | CI-only branch; superseded by development |
+| `docs/readme-standard` | `61bb7667081b23133f95d9aceb95432c5b8fe948` | README + CI branch; superseded by development |
+
+The repository remains non-compliant with the two-branch Sith policy. The two noncanonical branches are associated with open PRs #2 and #3. Both branches are 152 commits behind development; PR #2 has one unique commit and changes only `.github/workflows/build.yml`, while PR #3 has two unique commits and changes `README.md` plus `.github/workflows/build.yml`.
+
+### Current disposition evidence
+
+- **PR #2 — standardize .NET CI:** its only unique file change is an older CI workflow. Development now has the active .NET 10 build/test/package workflow, coverage upload, source-integrated MicroBundleDomain build/test, and an explicitly hard-disabled NuGet publication job. The PR's workflow change is superseded.
+- **PR #3 — README quick start:** its README is an older, shorter quick-start/integration guide. Development now contains a more complete guide with the current canonical nine-layer helper example, generic-vs-canonical distinction, local project reference guidance, and current ownership boundaries. Its workflow change is also superseded.
+- Both PRs are still open. Their unique changes appear fully superseded by the current development branch, but the owner must explicitly decide their disposition. Do not close either PR or delete either branch automatically.
+
+### Current master alignment
+
+The live compare of `master...development` reports **152 commits ahead and 40 commits behind** (diverged). This is not a safe fast-forward or release-baseline alignment. Preserve both refs; do not reset, force-push, merge, or otherwise rewrite `master`. Recover authoritative publication provenance before making any release-state decision.
+
+### Current validation and publication gates
+
+- Development head `9e4ed277e1942add4e7ac4c37dbdcf8aeb45a143` has a successful Build, test, and package run: [run 47981734946](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/47981734946). The .NET build/test/package job and the source-integrated MicroBundleDomain build/test job both passed.
+- Sith Policy failed on the same head because the live branch inventory contains four branches rather than exactly `development` and `master`: [run 47981734911](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/47981734911).
+- The NuGet publish job remains hard-disabled in workflow code. A successful build/package artifact is not a release and does not authorize publication.
+- The Ontology Archive Pages workflow is active and its workflow file uses the pinned CiAi reusable deployer. No Pages build/deployment run was verified in this audit. Do not claim a Pages deployment has occurred.
+
+### StoryBuilder / Pages coordination
+
+The Ontology Archive remains the destination defined in [Ontology issue #11](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/issues/11). Its ownership and five-beat visitor journey align with [StoryBuilder's shared narrative index #21](https://github.com/TrentBest/StoryBuilder/issues/21) and shared Pages grammar #26. StoryBuilder owns canon and continuity; Ontology owns semantic identity and its implementation; the static Archive is an explanatory projection, not a live registry or inference engine. The Pages workflow's deployment path remains gated and was not invoked here.
+
+### Owner actions required
+
+1. Review and explicitly close or otherwise disposition obsolete PRs #2 and #3.
+2. Manually delete `chore/standardize-ci-ontology` and `docs/readme-standard` only after their PRs are resolved and the owner is ready.
+3. Re-run the live branch inventory and Sith Policy after manual cleanup.
+4. Keep `master` unchanged until exact published-package source provenance is established.
+5. Separately authorize any Pages deployment or NuGet publication; neither is implied by this audit.
+
+---
+
+
 **Audit date:** 2026-11-21  
 **Repository:** `TrentBest/TheSingularityWorkshop.Ontology`  
 **Policy:** exactly `master` and `development`; the owner performs all branch deletions.
