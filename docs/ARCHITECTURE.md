@@ -304,3 +304,13 @@ That keeps the core small while leaving room for the larger Singularity Workshop
 - [Ontology boundary visual](ontology-boundary.svg)
 - [Semantic resolution visual](semantic-resolution.svg)
 - [Address-space visual](address-space.svg)
+
+## Address display versus complete identity
+
+`OntologyAddress` carries both a qualified semantic path and an `OntologyIndex`. The record value's equality includes the index, but its current `ToString()` output is the path-oriented URI form:
+
+```text
+ontology://{OntologyId}/{OntologyVersion}/{Path}
+```
+
+That display deliberately preserves the original path-only representation and **does not include the optional index**. Two addresses with the same ontology ID, version, and path but different indexes therefore have distinct value identity while producing the same `ToString()` text. Treat this output as a human-readable path display, not as a lossless serialization, stable unique key, or round-trip format. Consumers that need the complete address must carry the index separately (or define an explicit versioned serialization contract).
