@@ -20,7 +20,7 @@ flowchart TD
 
 ## 🟦 01 What
 
-It provides optional contracts for ontology definitions, semantic addresses, scalar and N-dimensional indexes, bounded row-major index spaces, predicate-labelled relationships, half-open semantic ranges, and placement-neutral coverage metadata. Consumers choose whether and how to adopt them; the package does not impose one mandatory ontology.
+It provides optional contracts for ontology definitions, semantic addresses with versioned lossless JSON interchange, scalar and N-dimensional indexes, bounded row-major index spaces, predicate-labelled relationships, half-open semantic ranges, and placement-neutral coverage metadata. Consumers choose whether and how to adopt them; the package does not impose one mandatory ontology.
 
 ## 🟣 02 Why
 
