@@ -428,4 +428,18 @@ public sealed class OntologyTests
             OntologyAddressSerializer.Serialize(default));
     }
 
+
+    [Fact]
+    public void Address_serializer_distinguishes_addresses_with_identical_display_text()
+    {
+        var first = OntologyAddress.Create(42, "1.0.0", "life/animal/fish", new OntologyIndex(1));
+        var second = OntologyAddress.Create(42, "1.0.0", "life/animal/fish", new OntologyIndex(2));
+
+        Assert.Equal(first.ToString(), second.ToString());
+        Assert.NotEqual(first, second);
+        Assert.NotEqual(
+            OntologyAddressSerializer.Serialize(first),
+            OntologyAddressSerializer.Serialize(second));
+    }
+
 }
