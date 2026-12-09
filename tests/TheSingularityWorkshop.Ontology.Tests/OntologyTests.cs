@@ -376,10 +376,13 @@ public sealed class OntologyTests
         var restored = OntologyAddressSerializer.Deserialize(serialized);
 
         Assert.Equal(address, restored);
-        Assert.Contains("formatVersion", serialized);
-        Assert.Contains("scalar", serialized);
-        Assert.Contains("ontologyId", serialized);
-        Assert.Contains("18446744073709551615", serialized);
+
+        using var document = System.Text.Json.JsonDocument.Parse(serialized);
+        var root = document.RootElement;
+        Assert.Equal(1, root.GetProperty("formatVersion").GetInt32());
+        Assert.Equal("scalar", root.GetProperty("indexKind").GetString());
+        Assert.Equal("42", root.GetProperty("ontologyId").GetString());
+        Assert.Equal("18446744073709551615", root.GetProperty("coordinates")[0].GetString());
     }
 
     [Fact]
@@ -398,8 +401,11 @@ public sealed class OntologyTests
         Assert.Equal(4, restored.Index.Rank);
         Assert.Equal(ulong.MaxValue, restored.Index[2]);
         var serialized = OntologyAddressSerializer.Serialize(address);
-        Assert.Contains("18446744073709551615", serialized);
-        Assert.Contains("18446744073709551615", serialized);
+        using var document = System.Text.Json.JsonDocument.Parse(serialized);
+        var root = document.RootElement;
+        Assert.Equal("18446744073709551615", root.GetProperty("ontologyId").GetString());
+        Assert.Equal("18446744073709551615", root.GetProperty("coordinates")[2].GetString());
+        Assert.Equal("coordinates", root.GetProperty("indexKind").GetString());
     }
 
     [Fact]
