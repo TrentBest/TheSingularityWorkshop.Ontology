@@ -397,6 +397,9 @@ public sealed class OntologyTests
         Assert.Equal(address, restored);
         Assert.Equal(4, restored.Index.Rank);
         Assert.Equal(ulong.MaxValue, restored.Index[2]);
+        var serialized = OntologyAddressSerializer.Serialize(address);
+        Assert.Contains("\\"ontologyId\\":\\"18446744073709551615\\"", serialized);
+        Assert.Contains("\\"18446744073709551615\\"", serialized);
     }
 
     [Fact]
@@ -404,15 +407,15 @@ public sealed class OntologyTests
     {
         Assert.Throws<System.Text.Json.JsonException>(() =>
             OntologyAddressSerializer.Deserialize(
-                """{"formatVersion":2,"ontologyId":1,"ontologyVersion":"1.0.0","path":"x","indexKind":"scalar","coordinates":[0]}"""));
+                """{"formatVersion":2,"ontologyId":"1","ontologyVersion":"1.0.0","path":"x","indexKind":"scalar","coordinates":["0"]}"""));
 
         Assert.Throws<System.Text.Json.JsonException>(() =>
             OntologyAddressSerializer.Deserialize(
-                """{"formatVersion":1,"ontologyId":1,"ontologyVersion":"1.0.0","path":"x","indexKind":"coordinates","coordinates":[0]}"""));
+                """{"formatVersion":1,"ontologyId":"1","ontologyVersion":"1.0.0","path":"x","indexKind":"coordinates","coordinates":["0"]}"""));
 
         Assert.Throws<System.Text.Json.JsonException>(() =>
             OntologyAddressSerializer.Deserialize(
-                """{"formatVersion":1,"ontologyId":1,"ontologyVersion":"1.0.0","path":"x","indexKind":"scalar","coordinates":[]}"""));
+                """{"formatVersion":1,"ontologyId":"1","ontologyVersion":"1.0.0","path":"x","indexKind":"scalar","coordinates":[]}"""));
     }
 
     [Fact]
