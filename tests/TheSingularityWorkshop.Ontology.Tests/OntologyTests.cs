@@ -362,4 +362,65 @@ public sealed class OntologyTests
         Assert.Throws<ArgumentException>(() => nullEntry.Validate());
     }
 
+
+    [Fact]
+    public void Address_serializer_round_trips_scalar_identity_and_escaped_path_content()
+    {
+        var address = OntologyAddress.Create(
+            42,
+            "release/candidate 1",
+            "life/animal/fish/%spawn?mode=deep",
+            new OntologyIndex(ulong.MaxValue));
+
+        var serialized = OntologyAddressSerializer.Serialize(address);
+        var restored = OntologyAddressSerializer.Deserialize(serialized);
+
+        Assert.Equal(address, restored);
+        Assert.Contains("\\"formatVersion\\":1", serialized);
+        Assert.Contains("\\"indexKind\\":\\"scalar\\"", serialized);
+    }
+
+    [Fact]
+    public void Address_serializer_round_trips_multidimensional_maximum_coordinates()
+    {
+        var address = OntologyAddress.Create(
+            ulong.MaxValue,
+            "1.0.0",
+            "world/region/sector",
+            OntologyIndex.Create(0, 1, ulong.MaxValue, 3));
+
+        var restored = OntologyAddressSerializer.Deserialize(
+            OntologyAddressSerializer.Serialize(address));
+
+        Assert.Equal(address, restored);
+        Assert.Equal(4, restored.Index.Rank);
+        Assert.Equal(ulong.MaxValue, restored.Index[2]);
+    }
+
+    [Fact]
+    public void Address_serializer_rejects_unsupported_or_inconsistent_formats()
+    {
+        Assert.Throws<System.Text.Json.JsonException>(() =>
+            OntologyAddressSerializer.Deserialize(
+                """{"formatVersion":2,"ontologyId":1,"ontologyVersion":"1.0.0","path":"x","indexKind":"scalar","coordinates":[0]}"""));
+
+        Assert.Throws<System.Text.Json.JsonException>(() =>
+            OntologyAddressSerializer.Deserialize(
+                """{"formatVersion":1,"ontologyId":1,"ontologyVersion":"1.0.0","path":"x","indexKind":"coordinates","coordinates":[0]}"""));
+
+        Assert.Throws<System.Text.Json.JsonException>(() =>
+            OntologyAddressSerializer.Deserialize(
+                """{"formatVersion":1,"ontologyId":1,"ontologyVersion":"1.0.0","path":"x","indexKind":"scalar","coordinates":[]}"""));
+    }
+
+    [Fact]
+    public void Address_serializer_rejects_null_input_and_invalid_addresses()
+    {
+        Assert.Throws<ArgumentNullException>(() =>
+            OntologyAddressSerializer.Deserialize(null!));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            OntologyAddressSerializer.Serialize(default));
+    }
+
 }
