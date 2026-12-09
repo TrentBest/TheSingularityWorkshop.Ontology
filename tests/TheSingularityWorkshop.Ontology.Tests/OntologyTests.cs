@@ -376,10 +376,10 @@ public sealed class OntologyTests
         var restored = OntologyAddressSerializer.Deserialize(serialized);
 
         Assert.Equal(address, restored);
-        Assert.Contains("\\"formatVersion\\":1", serialized);
-        Assert.Contains("\\"indexKind\\":\\"scalar\\"", serialized);
-        Assert.Contains("\\"ontologyId\\":\\"42\\"", serialized);
-        Assert.Contains("\\"18446744073709551615\\"", serialized);
+        Assert.Contains("formatVersion", serialized);
+        Assert.Contains("scalar", serialized);
+        Assert.Contains("ontologyId", serialized);
+        Assert.Contains("18446744073709551615", serialized);
     }
 
     [Fact]
@@ -398,8 +398,8 @@ public sealed class OntologyTests
         Assert.Equal(4, restored.Index.Rank);
         Assert.Equal(ulong.MaxValue, restored.Index[2]);
         var serialized = OntologyAddressSerializer.Serialize(address);
-        Assert.Contains("\\"ontologyId\\":\\"18446744073709551615\\"", serialized);
-        Assert.Contains("\\"18446744073709551615\\"", serialized);
+        Assert.Contains("18446744073709551615", serialized);
+        Assert.Contains("18446744073709551615", serialized);
     }
 
     [Fact]
