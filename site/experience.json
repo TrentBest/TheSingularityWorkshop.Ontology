@@ -48,7 +48,7 @@
     {
       "claim": "Ontology contracts and validation",
       "classification": "implemented",
-      "source": "OntologyAddress.cs; OntologyDefinition.cs; OntologyIndex.cs; OntologyIndexSpace.cs; OntologyRange.cs; OntologyCoverage.cs; OntologyRelationship.cs; OntologySet.cs"
+      "source": "OntologyAddress.cs; OntologyAddressSerializer.cs; OntologyDefinition.cs; OntologyIndex.cs; OntologyIndexSpace.cs; OntologyRange.cs; OntologyCoverage.cs; OntologyRelationship.cs; OntologySet.cs"
     },
     {
       "claim": "Build/test/source-integration workflow definition",
