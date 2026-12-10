@@ -2,7 +2,7 @@
 
 ## Live re-audit — 2026-12-10
 
-This is the newest read-only snapshot of remote refs and exact workflow evidence. It supersedes earlier live-audit snapshots below where values differ. It does not authorize PR closure, branch deletion, ref movement, release, package publication, or Pages deployment.
+**Audited development snapshot:** `75e58507ab2865ffe752016e898fb55dd63c6537`. This is a read-only snapshot of live refs and exact workflow evidence; it does not authorize PR closure, branch deletion, ref movement, release, package publication, or Pages deployment.
 
 ### Current remote branch inventory
 
@@ -10,23 +10,27 @@ The live GitHub branch endpoint returns four branches:
 
 | Branch | Current head | Finding |
 |---|---|---|
-| `development` | `85cbd50190871dbd7d038efc494b1ad6ece603f2` | Active source branch |
+| `development` | `75e58507ab2865ffe752016e898fb55dd63c6537` | Active source branch |
 | `master` | `0c34adeb7b475553e26de8a6e9f8d7ee58b4b000` | Preserve as published-state branch; do not rewrite |
 | `chore/standardize-ci-ontology` | `f8b4111174d0b51f12e6fdb855679d35ad17c042` | Extra branch; PR #2 remains open/draft |
 | `docs/readme-standard` | `61bb7667081b23133f95d9aceb95432c5b8fe948` | Extra branch; PR #3 remains open |
 
 The permanent two-branch Sith policy is still unmet. PR #2 is open and draft; PR #3 is open and not draft. Their head branches remain owner-controlled. No branch is authorized for automatic deletion.
 
-### Exact current workflow evidence
+### Exact workflow evidence for the audited snapshot
 
-- Development Build, test, and package run [#48237431436](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48237431436) completed successfully on the exact current head above. Both `build-and-test` and `source-integration` succeeded. The dispatch-only Sith prerequisite and NuGet publication jobs were skipped; no package publication occurred.
-- Sith Policy run [#48237431568](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48237431568) failed on the same head because four branches exist rather than exactly `development` and `master`.
-- Ontology Archive Pages run [#48202233783](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48202233783) built and validated the site and uploaded the Pages artifact at source `6726d89f3ee2195f380f0b3f4f731d416d748fe8`; its deploy job was skipped. The current development head is five commits ahead of that Pages source, but the intervening diff changes only `docs/ARCHITECTURE.md` and serializer tests. Therefore the site source/build inputs are unchanged from the validated artifact. This is still **artifact validation, not a deployment of the current revision**.
-- The Pages workflow is explicitly manual-gated with `workflow_dispatch` and `deploy=true` on `development`. Do not invoke that gate without separate owner authorization.
+- Build, test, and package run [#48469779719](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48469779719) completed successfully on the exact audited head. The `build-and-test` job passed build, tests/coverage, package creation, and artifact uploads. The MicroBundleDomain `source-integration` build and tests also passed. NuGet publication was skipped; no package was published.
+- Sith Policy run [#48469779745](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48469779745) failed on the same head because four branches exist rather than exactly `development` and `master`.
+- Ontology Archive Pages run [#48469780127](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48469780127) built and validated the site and uploaded the artifact from the exact audited head. Its deploy job was skipped by the explicit publication gate. This is **validated artifact evidence, not a public deployment**.
+- The Pages workflow requires a manual `workflow_dispatch` with `deploy=true` on `development`. Do not invoke that gate without separate owner authorization.
 
 ### Current architecture and consumer gate
 
-The package's current contracts and docs are explicit about their limits: independently versioned definitions, scalar/N-dimensional indexes and bounded row-major spaces, qualified addresses with lossless JSON interchange, string-predicate relationships, half-open ranges, coverage metadata, and local in-memory coexistence. There is still no demonstrated consumer requiring nested composition, typed predicate identity, concept/individual/observation/assertion records, evidence lifecycle, traversal, inference, or provider resolution. These remain design work; do not add speculative public API merely to make the feature list appear complete.
+The implemented package surface remains independently versioned definitions, scalar/N-dimensional indexes and bounded row-major spaces, qualified semantic addresses with lossless JSON interchange, string-predicate relationships, half-open ranges, coverage metadata, and local in-memory coexistence.
+
+The new [Semantic Identity, Observations, and Evidence design](SEMANTIC-CLAIMS-DESIGN.md) now makes explicit that `OntologyAddress` is a qualified semantic location, not a separate concept inventory. Multiple classification memberships, individual records, observations, candidate interpretations, assertions, evidence references, and provenance lifecycle remain design work. There is still no demonstrated consumer requiring nested composition, typed predicate identity, or those claim-lifecycle records. Do not add speculative public API merely to make the feature list appear complete.
+
+The Archive and its machine-readable Experience declaration now classify these capabilities as planned and link the design note. The static visitor experience remains an illustrative walkthrough, not a live registry, query, traversal, inference, or verification service.
 
 ### Owner actions required
 
@@ -35,7 +39,6 @@ The package's current contracts and docs are explicit about their limits: indepe
 3. Re-run live branch inventory and Sith Policy after manual cleanup.
 4. Keep `master` unchanged until authoritative published-package source provenance is recovered.
 5. Separately authorize Pages deployment or NuGet publication; neither is implied by successful build or artifact validation.
-
 
 ## Live re-audit — 2026-12-07
 
