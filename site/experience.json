@@ -64,6 +64,11 @@
       "claim": "Nested composition resolver, typed predicate vocabulary, traversal, inference, provider resolution",
       "classification": "planned",
       "source": "docs/NESTED-ONTOLOGY-DESIGN.md"
+    },
+    {
+      "claim": "Concept inventory, multiple classification memberships, individuals, observations, candidates, assertions, evidence, and provenance lifecycle",
+      "classification": "planned",
+      "source": "docs/SEMANTIC-CLAIMS-DESIGN.md"
     }
   ],
   "interactionMode": "domain-specific-instrument",
