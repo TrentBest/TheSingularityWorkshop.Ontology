@@ -89,7 +89,7 @@ The current package deliberately separates five kinds of semantic information:
 | Contract | Answers | Does not answer |
 |---|---|---|
 | `OntologyDefinition` | Which ontology is this, which version is it, and what ordered layers does it declare? | What individual concepts mean |
-| `OntologyAddress` | Where is a semantic concept located within a qualified ontology? | How that concept is implemented |
+| `OntologyAddress` | Where is a semantic location qualified by ontology ID, version, and path? | A separate stable concept record, concept inventory, or multiple classification memberships |
 | `OntologyIndex` | What compact scalar or N-dimensional coordinate identifies the location? | How coordinates are stored physically |
 | `OntologyIndexSpace` | What bounded coordinate space exists, and how can coordinates be mapped to dense offsets? | Whether dense storage should be used |
 | `OntologyRange` | Which half-open semantic interval belongs to one ontology version? | Physical placement or storage |
@@ -344,3 +344,8 @@ The scalar form uses `"indexKind": "scalar"` and exactly one coordinate.
 **Every `ulong` identity and coordinate is encoded as an invariant-culture decimal string**, not a JSON number. This is intentional: common JSON consumers (notably JavaScript's `Number`) cannot exactly represent every 64-bit unsigned integer. Decimal strings preserve the entire `0..ulong.MaxValue` domain across runtimes. The format rejects unknown format versions, zero ontology IDs, invalid decimal strings, missing coordinates, and index-kind/coordinate-count mismatches.
 
 The serializer does not reinterpret path segments, URI-escape them, or normalize a directly constructed address. JSON string escaping protects the wire representation while preserving the exact path text. `ToString()` remains the legacy human-readable path display and is not the wire format. Future incompatible wire changes require a new format version; readers should reject versions they do not understand rather than guessing.
+
+
+## Concept identity and evidence lifecycle boundary
+
+`OntologyAddress` is the current qualified semantic-location contract; it is not a concept inventory or an individual/entity record. The package does not yet represent a concept independently from its classification membership, so it cannot currently express multiple memberships as first-class records. Individuals, observations, candidate interpretations, assertions, evidence references, and provenance records are also not implemented. Domain owners retain authority over those facts and verification processes. The distinctions and minimum consumer-proof gate are documented in [Semantic Identity, Observations, and Evidence](SEMANTIC-CLAIMS-DESIGN.md). Do not infer a verified fact from an address, a relationship predicate, or a candidate confidence score.
