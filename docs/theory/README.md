@@ -22,6 +22,7 @@ Each chapter begins with a recognizable problem, defines vocabulary, reasons abo
 - [Canonical nine-position model](../NINE-LAYER-MODEL.md)
 - [Range and placement-neutral coverage](../ONTOLOGY-RANGES.md)
 - [Nested ontology composition design](../NESTED-ONTOLOGY-DESIGN.md)
+- [Semantic identity, observations, and evidence design](../SEMANTIC-CLAIMS-DESIGN.md)
 - [Core tests](../../tests/TheSingularityWorkshop.Ontology.Tests/OntologyTests.cs)
 - [Range and coverage tests](../../tests/TheSingularityWorkshop.Ontology.Tests/OntologyRangeTests.cs)
 
