@@ -69,6 +69,11 @@
       "claim": "Concept inventory, multiple classification memberships, individuals, observations, candidates, assertions, evidence, and provenance lifecycle",
       "classification": "planned",
       "source": "docs/SEMANTIC-CLAIMS-DESIGN.md"
+    },
+    {
+      "claim": "Optional Ontology semantic-address reference in SURPS Character Studio, including catalog/picker/export-import preservation",
+      "classification": "planned",
+      "source": "docs/SURPS-CHARACTER-STUDIO-INTEGRATION.md"
     }
   ],
   "interactionMode": "domain-specific-instrument",
