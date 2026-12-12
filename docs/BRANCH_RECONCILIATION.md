@@ -2,7 +2,7 @@
 
 ## Live re-audit — 2026-12-12
 
-**Current development head:** `7065e5e3f3d00912faf33d5bb1f4b5b97166ee2c`. This update records live remote refs, PR dispositions, and the latest completed exact-head workflow evidence. It is not authorization to merge/close PRs, delete branches, rewrite `master`, publish packages, or deploy Pages.
+**Audited development snapshot:** `7065e5e3f3d00912faf33d5bb1f4b5b97166ee2c` (immediately before this reconciliation-document commit). This update records live remote refs, PR dispositions, and the latest completed exact-head workflow evidence. It is not authorization to merge/close PRs, delete branches, rewrite `master`, publish packages, or deploy Pages.
 
 ### Current remote branch inventory
 
@@ -31,7 +31,7 @@ These are recommendations only. PR state and head branches remain untouched. Onc
 - [Build/test/package run #48949686526](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686526) completed successfully on source `07b8f18d1009149c5b5d286223d7758f94537c2c`. Build, tests/coverage, package artifact creation, and MicroBundleDomain source-integration build/tests passed. NuGet publication was skipped.
 - [Ontology Archive Pages run #48949686691](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686691) completed successfully on source `07b8f18d1009149c5b5d286223d7758f94537c2c`. Static-site build/validation and artifact upload passed; deploy was skipped by the explicit publication gate. This is a validated artifact, not a public deployment.
 - [Sith Policy run #48949686552](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686552) failed on that same source because four branches remain instead of exactly `development` and `master`.
-- The current documentation-only head `7065e5e` has a new build/test run in progress at [#48949713815](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949713815). Its final result must be checked before treating the current head as verified.
+- The audited documentation-only head `7065e5e` had a build/test run in progress at [#48949713815](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949713815). Its final result must be checked before treating the current head as verified.
 
 ### Architecture and Pages handoff
 
