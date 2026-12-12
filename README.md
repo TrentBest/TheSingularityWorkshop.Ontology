@@ -28,7 +28,7 @@ A global mandatory schema would make every capability depend on one model of the
 
 ## 🔺 03 How
 
-Give a concept an address, index, and relationships where useful; let consumers decide how to use those relationships. Ontology remains an optional capability rather than a gatekeeper.
+Represent a qualified semantic location with an address, optional index, and predicate-labelled relationships where useful; let consumers decide how to interpret and use them. Ontology remains an optional capability rather than a gatekeeper.
 
 ## 🟢 04 See it in a minute
 
@@ -36,7 +36,7 @@ Read the architecture and theory first, then run the package tests to inspect th
 
 ## 🟪 05 Documentation and theory
 
-[Canonical nine-layer model](docs/NINE-LAYER-MODEL.md) · [Ontological behavior associations](docs/BEHAVIOR-ASSOCIATIONS.md) · [Ontology landscape](docs/ONTOLOGY-LANDSCAPE.md) · [Architecture](docs/ARCHITECTURE.md) · [Theory learning path](docs/theory/README.md) · [Nested ontology composition design](docs/NESTED-ONTOLOGY-DESIGN.md) · [Semantic identity, observations, and evidence](docs/SEMANTIC-CLAIMS-DESIGN.md) · [Theory](docs/THEORY.md) · [Mathematics](docs/MATHEMATICS.md)
+[Canonical nine-layer model](docs/NINE-LAYER-MODEL.md) · [Ontological behavior associations](docs/BEHAVIOR-ASSOCIATIONS.md) · [Ontology landscape](docs/ONTOLOGY-LANDSCAPE.md) · [Architecture](docs/ARCHITECTURE.md) · [Theory learning path](docs/theory/README.md) · [Nested ontology composition design](docs/NESTED-ONTOLOGY-DESIGN.md) · [Semantic identity, observations, and evidence](docs/SEMANTIC-CLAIMS-DESIGN.md) · [SURPS Character Studio integration boundary](docs/SURPS-CHARACTER-STUDIO-INTEGRATION.md) · [Theory](docs/THEORY.md) · [Mathematics](docs/MATHEMATICS.md)
 
 ---
 
@@ -70,7 +70,7 @@ relationship
 manifestation
 ```
 
-For example, an application could express a fish's swimming concept as an ontology address and relate it to a swimming behavior or animation. The renderer can consume the relationship without becoming an animal-taxonomy engine.
+For example, an application could locate a fish-swimming meaning in a qualified ontology address and relate that address to a swimming behavior or animation. The address does not itself create a concept record or prove that the referenced meaning is registered. The renderer can consume the relationship without becoming an animal-taxonomy engine.
 
 Read the deeper design rationale in [docs/THEORY.md](docs/THEORY.md) and the implementation boundary in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
