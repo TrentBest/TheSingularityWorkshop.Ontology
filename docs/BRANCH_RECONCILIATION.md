@@ -1,5 +1,54 @@
 # Branch Reconciliation
 
+## Live re-audit — 2026-12-12
+
+**Current development head:** `7065e5e3f3d00912faf33d5bb1f4b5b97166ee2c`. This update records live remote refs, PR dispositions, and the latest completed exact-head workflow evidence. It is not authorization to merge/close PRs, delete branches, rewrite `master`, publish packages, or deploy Pages.
+
+### Current remote branch inventory
+
+The live GitHub branch endpoint returns four branches:
+
+| Branch | Current head | Finding |
+|---|---|---|
+| `development` | `7065e5e3f3d00912faf33d5bb1f4b5b97166ee2c` | Active source branch |
+| `master` | `a7a9ec2bc9c41833e6a3c35f8dd653b6015f443b` | Preserve as published-state branch; do not rewrite |
+| `chore/standardize-ci-ontology` | `f8b4111174d0b51f12e6fdb855679d35ad17c042` | Extra branch; open draft PR #2 |
+| `docs/readme-standard` | `61bb7667081b23133f95d9aceb95432c5b8fe948` | Extra branch; open PR #3 |
+
+The permanent two-branch Sith policy remains unmet. No branch is authorized for automatic deletion.
+
+### Open PR disposition review
+
+Both open PRs still target the old `development` base `dfc3852ec35c227f6c3c584b2cf124ad9014b5c3` and have not been updated since 2026-10-08.
+
+- **PR #2 — standardize .NET CI (draft):** its workflow patch removes the current manual publish input and live branch-inventory gate, omits the current MicroBundleDomain source-integration job, and pins .NET 8 instead of the current .NET 10. The current `development` workflow already contains the stronger source-integration and fail-closed publication boundary. **Recommendation: do not merge; owner may close after review.**
+- **PR #3 — README quick start (ready):** its README material is now superseded by the current README's .NET 8/.NET 10 guidance and current architecture links. Its workflow patch is an older publish-gate change and it shares the obsolete base. **Recommendation: do not merge as-is; owner may close after review.**
+
+These are recommendations only. PR state and head branches remain untouched. Once the owner closes/dispositions the PRs, branch deletion must be a separate explicit manual action.
+
+### Exact workflow evidence
+
+- [Build/test/package run #48949686526](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686526) completed successfully on source `07b8f18d1009149c5b5d286223d7758f94537c2c`. Build, tests/coverage, package artifact creation, and MicroBundleDomain source-integration build/tests passed. NuGet publication was skipped.
+- [Ontology Archive Pages run #48949686691](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686691) completed successfully on source `07b8f18d1009149c5b5d286223d7758f94537c2c`. Static-site build/validation and artifact upload passed; deploy was skipped by the explicit publication gate. This is a validated artifact, not a public deployment.
+- [Sith Policy run #48949686552](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686552) failed on that same source because four branches remain instead of exactly `development` and `master`.
+- The current documentation-only head `7065e5e` has a new build/test run in progress at [#48949713815](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949713815). Its final result must be checked before treating the current head as verified.
+
+### Architecture and Pages handoff
+
+The 2026-12-12 increment adds a consumer-backed design note for SURPS Character Studio. It identifies the actual catalog/picker seam and explicitly blocks implementation until SURPS issue #7 finalizes character identity/extensions and City supplies a canonical resident record. The note also distinguishes complete address serialization from the readable URI-like `ToString()` display, which omits the index.
+
+The Archive's machine-readable experience now classifies optional SURPS semantic-address round-trip integration as planned. Pages build/validation does not imply that the consumer integration exists. StoryBuilder coordination is recorded in [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21); no StoryBuilder source, canon, or destination manifest was changed.
+
+### Owner actions required
+
+1. Review and close/disposition stale PRs #2 and #3.
+2. Manually delete noncanonical branches only after their PRs are resolved and the owner is ready.
+3. Re-run live branch inventory and Sith Policy after manual cleanup.
+4. Keep `master` unchanged until authoritative published-package source provenance is recovered.
+5. Separately authorize Pages deployment or NuGet publication; neither is implied by successful build or artifact validation.
+
+---
+
 ## Live re-audit — 2026-12-10
 
 **Audited development snapshot:** `75e58507ab2865ffe752016e898fb55dd63c6537`. This is a read-only snapshot of live refs and exact workflow evidence; it does not authorize PR closure, branch deletion, ref movement, release, package publication, or Pages deployment.
