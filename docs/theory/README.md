@@ -23,6 +23,7 @@ Each chapter begins with a recognizable problem, defines vocabulary, reasons abo
 - [Range and placement-neutral coverage](../ONTOLOGY-RANGES.md)
 - [Nested ontology composition design](../NESTED-ONTOLOGY-DESIGN.md)
 - [Semantic identity, observations, and evidence design](../SEMANTIC-CLAIMS-DESIGN.md)
+- [SURPS Character Studio consumer integration boundary](../SURPS-CHARACTER-STUDIO-INTEGRATION.md)
 - [Core tests](../../tests/TheSingularityWorkshop.Ontology.Tests/OntologyTests.cs)
 - [Range and coverage tests](../../tests/TheSingularityWorkshop.Ontology.Tests/OntologyRangeTests.cs)
 
