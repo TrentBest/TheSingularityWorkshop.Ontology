@@ -8,6 +8,12 @@ The current package provides independently versioned ontology definitions, quali
 
 This document defines the distinctions that must remain explicit before any of those contracts are considered for implementation. A concrete consumer and representative data exchange are required before public types are added.
 
+## Current consumer evidence
+
+The SURPS Character Studio is now a concrete candidate consumer for an optional semantic-address reference. Its registered MicroBundle catalog already preserves record identity, bundle version, owner repository, and content-path provenance. The picker has a narrower selected-record projection, and the canonical SURPS character wire contract remains open. The City NPC pipeline currently produces candidates rather than canonical resident records. Therefore the seam is real, but the semantic-reference field and acceptance fixture are not yet ready.
+
+See [SURPS Character Studio — Ontology Consumer Integration Boundary](SURPS-CHARACTER-STUDIO-INTEGRATION.md) for source paths, exact ownership, the full-address/index preservation requirement, and the cross-repository acceptance sequence. This consumer evidence supports a narrow optional-reference proposal; it does not justify a concept inventory, assertion/evidence framework, resolver, or runtime service.
+
 ## 1. The central distinction
 
 An ontology describes a model of meaning. It is not automatically the authority for every fact about the world described by that model.
