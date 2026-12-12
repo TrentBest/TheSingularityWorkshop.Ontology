@@ -56,7 +56,7 @@ The current Ontology address contains:
 
 The current `OntologyAddressSerializer` emits a versioned, lossless JSON representation. It preserves the full UInt64 identity and coordinate values as invariant decimal strings, and distinguishes scalar from N-dimensional index shape.
 
-**Do not serialize an address using `OntologyAddress.ToString()` as if it were lossless.** Its URI-like display intentionally omits the index. Two addresses that differ only by index can therefore share the same display string. The display form is useful for readable navigation, not as a complete wire identity.
+**Do not serialize an address using `OntologyAddress.ToString()` as if it were lossless.** Its URI-like display intentionally omits the index. Two addresses that differ only by index can therefore share the same display string. The display form is useful for readable navigation, not as a complete wire identity. The regression test `Address_serializer_distinguishes_addresses_with_identical_display_text` in `tests/TheSingularityWorkshop.Ontology.Tests/OntologyTests.cs` proves that two addresses with the same display string but different indexes serialize to distinct complete payloads.
 
 Before adopting a SURPS field, the owners must decide whether a reference means:
 1. a complete OntologyAddress including index; or
