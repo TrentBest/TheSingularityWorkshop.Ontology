@@ -283,7 +283,7 @@ An ontology relationship can connect that semantic concept to a manifestation su
 
 The ontology address space is intentionally much larger than any one Experience needs to load. Its string/qualified addresses are portable external references: they let independent creators and systems refer to the same semantic world without requiring the runtime to carry those strings through every operation.
 
-An Experience declares its MicroBundles and their load sequence. Preparation resolves that ordered set into a compact local integer index mapping. FSM_COS then uses those integers for fast runtime composition and access. The Experience mapping translates each local integer back to its portable string ontology identity whenever communication crosses the runtime boundary.
+An Experience declares its MicroBundles and their load sequence. Preparation resolves that ordered set into a compact local integer index mapping. FSM_COS then uses those integers for fast runtime composition and access. The Experience mapping translates each local integer back to its portable string ontology identity whenever communication crosses the runtime boundary. This is the intended ecosystem boundary, not a feature implemented by this package: Ontology does not load Experiences, allocate FSM_COS indexes, or execute MicroBundles.
 
 ```text
 portable ontology string -> repository artifact -> Experience load sequence
