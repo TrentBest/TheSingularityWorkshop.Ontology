@@ -25,7 +25,7 @@ FSM_COS composes the resulting pieces without owning their ontology.
 | Domain meaning | Application/domain MicroBundles | Optional |
 | Manifestation | Renderer/UI/simulation packages | Optional semantic resolution |
 
-## Semantic resolution flow
+## Illustrative consumer-side reference flow (not an implemented resolver)
 
 ```text
                  EXPERIENCE / APPLICATION
@@ -51,7 +51,7 @@ FSM_COS composes the resulting pieces without owning their ontology.
                  (behavior / UI / render)
 ```
 
-The important boundary is that the semantic address does not itself contain the implementation. It identifies meaning. A predicate-labelled relationship can connect that meaning to an implementation owned elsewhere. The current predicate is a non-empty string; domain-specific semantics and constraints remain the consumer's responsibility.
+This diagram is conceptual, not a call sequence or API supplied by this package. Ontology currently validates and represents definitions, addresses, and relationships; it does not resolve the request, query a repository, discover an artifact, or produce a manifestation. The semantic address does not itself contain an implementation. It qualifies a semantic location. A predicate-labelled relationship can declare a connection to another address, but its predicate is only a non-empty string; domain-specific interpretation and constraints remain the consumer's responsibility.
 
 
 
@@ -349,3 +349,8 @@ The serializer does not reinterpret path segments, URI-escape them, or normalize
 ## Concept identity and evidence lifecycle boundary
 
 `OntologyAddress` is the current qualified semantic-location contract; it is not a concept inventory or an individual/entity record. The package does not yet represent a concept independently from its classification membership, so it cannot currently express multiple memberships as first-class records. Individuals, observations, candidate interpretations, assertions, evidence references, and provenance records are also not implemented. Domain owners retain authority over those facts and verification processes. The distinctions and minimum consumer-proof gate are documented in [Semantic Identity, Observations, and Evidence](SEMANTIC-CLAIMS-DESIGN.md). Do not infer a verified fact from an address, a relationship predicate, or a candidate confidence score.
+
+
+## SURPS Character Studio consumer boundary
+
+The SURPS Character Studio is a concrete candidate consumer of an optional Ontology semantic address: its generated MicroBundle catalog already preserves record identity, bundle version, owner repository, and content-path provenance. Its picker currently projects selected records into a smaller selection object, and its canonical character wire contract remains open in SURPS issue #7. A generic extension field is not yet an agreed Ontology reference contract, and the current City NPC pipeline does not yet supply a canonical resident record fixture. See [SURPS Character Studio — Ontology Consumer Integration Boundary](SURPS-CHARACTER-STUDIO-INTEGRATION.md) for the verified seam, the full-address serialization warning, and acceptance gates. No resolver or mandatory package dependency is implied.
