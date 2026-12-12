@@ -89,7 +89,7 @@ The current package deliberately separates five kinds of semantic information:
 | Contract | Answers | Does not answer |
 |---|---|---|
 | `OntologyDefinition` | Which ontology is this, which version is it, and what ordered layers does it declare? | What individual concepts mean |
-| `OntologyAddress` | Where is a semantic location qualified by ontology ID, version, and path? | A separate stable concept record, concept inventory, or multiple classification memberships |
+| `OntologyAddress` | What qualified semantic location is identified by ontology ID, version, path, and optional index? | A separate stable concept record, concept inventory, or multiple classification memberships |
 | `OntologyIndex` | What compact scalar or N-dimensional coordinate identifies the location? | How coordinates are stored physically |
 | `OntologyIndexSpace` | What bounded coordinate space exists, and how can coordinates be mapped to dense offsets? | Whether dense storage should be used |
 | `OntologyRange` | Which half-open semantic interval belongs to one ontology version? | Physical placement or storage |
