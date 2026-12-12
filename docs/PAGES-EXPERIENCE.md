@@ -22,6 +22,10 @@ The visitor experience uses a domain-specific instrument/room interaction mode; 
 
 StoryBuilder's shared contract is proposed and coordinated through [StoryBuilder #26](https://github.com/TrentBest/StoryBuilder/issues/26). The implementation remains repository-owned and introduces no runtime dependency on StoryBuilder.
 
+## Concrete Workshop consumer seam
+
+SURPS Character Studio is a candidate consumer for optional Ontology addresses attached to domain-owned content records. Its catalog already retains MicroBundle and owner provenance, but its picker projects a reduced selection object and the canonical SURPS character wire contract remains under design. The City NPC pipeline has not yet supplied a canonical resident record for the acceptance fixture. The Archive therefore presents this as coordinated integration work, not a working semantic-reference feature. See [SURPS Character Studio integration boundary](SURPS-CHARACTER-STUDIO-INTEGRATION.md). SURPS owns character identity and selection; City owns resident facts; Ontology owns only the qualified semantic-address contract.
+
 ## Technical content represented
 
 The walkthrough reflects the repository's current contracts: independently versioned ontology definitions; scalar or ordered N-dimensional indexes; dense row-major address-space mathematics through OntologyIndexSpace; addresses qualified by ontology ID/version; predicate-labelled relationships; coexisting definitions through OntologySet; validated half-open semantic intervals through OntologyRange; placement-neutral server coverage metadata through OntologyCoverage; and the canonical nine-position Workshop profile. These are separate contracts: a range orders semantic coordinates, an index space supplies optional bounded-space flattening, and coverage associates an opaque server identifier with a range without resolving or contacting that server.
