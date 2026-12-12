@@ -1,17 +1,18 @@
 # Branch Reconciliation
 
-## Follow-up verification — 2026-12-12
+## Follow-up verification — 2026-12-12 (latest exact head)
 
-**Current development head:** `44fbb9061bea8720c24c04e7989deee58c309fa1`.
+**Current development head:** `4da5c47f43e9d688e5fe0bcbfc50342e10577643`.
 
-- [Build/test/package run #48949887124](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949887124) passed on this exact head, including MicroBundleDomain source integration. Package artifact creation passed; NuGet publication was skipped.
-- [Pages artifact run #48949686691](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686691) passed site build/validation and artifact upload on `07b8f18d1009149c5b5d286223d7758f94537c2c`; deployment was skipped. The source-to-current diff contains only README and documentation files, with no site source changes, so the artifact still represents the current visitor-facing site source.
-- [Sith Policy run #48949887251](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949887251) failed because the live branch inventory remains four branches.
-- The branch and open-PR inventory is unchanged from the audit below. PR #2 and #3 remain owner-controlled; no PR state or branch was changed.
+- [Build/test/package run #48950009892](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48950009892) passed on this exact head. The normal build, tests/coverage, package artifact creation, and MicroBundleDomain source-integration build/tests all succeeded. NuGet publication was skipped.
+- [Pages artifact run #48949686691](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686691) passed site build/validation and artifact upload on `07b8f18d1009149c5b5d286223d7758f94537c2c`; deployment was skipped by the explicit gate. This is validated artifact evidence, not a public deployment. No site source changed after that artifact; later changes are documentation-only.
+- [Sith Policy run #48950009851](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48950009851) failed because the live branch inventory remains four branches rather than exactly `development` and `master`.
+- The live branch inventory is `development` (`4da5c47`), `master` (`5a4e21e`), `chore/standardize-ci-ontology` (`f8b4111`), and `docs/readme-standard` (`61bb766`). PR #2 and #3 remain owner-controlled; no PR state or branch was changed.
+- No package publication, Pages deployment, PR merge/closure, branch deletion, or `master` modification occurred.
 
 ## Live re-audit — 2026-12-12
 
-**Audited development snapshot:** `7065e5e3f3d00912faf33d5bb1f4b5b97166ee2c` (immediately before this reconciliation-document commit). This update records live remote refs, PR dispositions, and the latest completed exact-head workflow evidence. It is not authorization to merge/close PRs, delete branches, rewrite `master`, publish packages, or deploy Pages.
+**Audited development snapshot:** `4da5c47f43e9d688e5fe0bcbfc50342e10577643` (latest verified development head). This update records live remote refs, PR dispositions, and the latest completed exact-head workflow evidence. It is not authorization to merge/close PRs, delete branches, rewrite `master`, publish packages, or deploy Pages.
 
 ### Current remote branch inventory
 
@@ -19,8 +20,8 @@ The live GitHub branch endpoint returns four branches:
 
 | Branch | Current head | Finding |
 |---|---|---|
-| `development` | `7065e5e3f3d00912faf33d5bb1f4b5b97166ee2c` | Active source branch |
-| `master` | `a7a9ec2bc9c41833e6a3c35f8dd653b6015f443b` | Preserve as published-state branch; do not rewrite |
+| `development` | `4da5c47f43e9d688e5fe0bcbfc50342e10577643` | Active source branch |
+| `master` | `5a4e21e400604b0e6edf569efd05c0c87d3672b2` | Preserve as published-state branch; do not rewrite |
 | `chore/standardize-ci-ontology` | `f8b4111174d0b51f12e6fdb855679d35ad17c042` | Extra branch; open draft PR #2 |
 | `docs/readme-standard` | `61bb7667081b23133f95d9aceb95432c5b8fe948` | Extra branch; open PR #3 |
 
@@ -40,7 +41,7 @@ These are recommendations only. PR state and head branches remain untouched. Onc
 - [Build/test/package run #48949686526](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686526) completed successfully on source `07b8f18d1009149c5b5d286223d7758f94537c2c`. Build, tests/coverage, package artifact creation, and MicroBundleDomain source-integration build/tests passed. NuGet publication was skipped.
 - [Ontology Archive Pages run #48949686691](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686691) completed successfully on source `07b8f18d1009149c5b5d286223d7758f94537c2c`. Static-site build/validation and artifact upload passed; deploy was skipped by the explicit publication gate. This is a validated artifact, not a public deployment.
 - [Sith Policy run #48949686552](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686552) failed on that same source because four branches remain instead of exactly `development` and `master`.
-- The audited documentation-only head `7065e5e` had a build/test run in progress at [#48949713815](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949713815). Its final result must be checked before treating the current head as verified.
+- The latest documentation-only head `4da5c47` is now verified by [#48950009892](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48950009892); all build/test and source-integration jobs passed.
 
 ### Architecture and Pages handoff
 
