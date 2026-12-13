@@ -2,17 +2,17 @@
 
 ## Follow-up verification — 2026-12-12 (latest exact head)
 
-**Current development head:** `4da5c47f43e9d688e5fe0bcbfc50342e10577643`.
+**Current development head:** `04ac534b3b340f97a90a1ad1d0ec4e9dd34ef8bd`.
 
-- [Build/test/package run #48950009892](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48950009892) passed on this exact head. The normal build, tests/coverage, package artifact creation, and MicroBundleDomain source-integration build/tests all succeeded. NuGet publication was skipped.
-- [Pages artifact run #48949686691](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686691) passed site build/validation and artifact upload on `07b8f18d1009149c5b5d286223d7758f94537c2c`; deployment was skipped by the explicit gate. This is validated artifact evidence, not a public deployment. No site source changed after that artifact; later changes are documentation-only.
-- [Sith Policy run #48950009851](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48950009851) failed because the live branch inventory remains four branches rather than exactly `development` and `master`.
-- The live branch inventory is `development` (`4da5c47`), `master` (`5a4e21e`), `chore/standardize-ci-ontology` (`f8b4111`), and `docs/readme-standard` (`61bb766`). PR #2 and #3 remain owner-controlled; no PR state or branch was changed.
+- [Build/test/package run #49028277935](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/49028277935) passed on this exact head. The standard build, tests/coverage, package artifact creation, and MicroBundleDomain source-integration build/tests all succeeded. NuGet publication was skipped.
+- [Sith Policy run #49028277939](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/49028277939) failed because the live branch inventory remains four branches rather than exactly `development` and `master`.
+- [Pages artifact run #48949686691](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/actions/runs/48949686691) passed site build/validation and artifact upload on `07b8f18d1009149c5b5d286223d7758f94537c2c`; deployment was skipped by the explicit gate. The later changes are documentation-only, so site inputs remain unchanged. This is validated artifact evidence, not a public deployment.
+- The live branch inventory is `development` (`04ac534`), `master` (`5a4e21e`), `chore/standardize-ci-ontology` (`f8b4111`), and `docs/readme-standard` (`61bb766`). PR #2 and #3 remain owner-controlled; no PR state or branch was changed.
 - No package publication, Pages deployment, PR merge/closure, branch deletion, or `master` modification occurred.
 
 ## Live re-audit — 2026-12-12
 
-**Audited development snapshot:** `4da5c47f43e9d688e5fe0bcbfc50342e10577643` (latest verified development head). This update records live remote refs, PR dispositions, and the latest completed exact-head workflow evidence. It is not authorization to merge/close PRs, delete branches, rewrite `master`, publish packages, or deploy Pages.
+**Audited development snapshot:** `04ac534b3b340f97a90a1ad1d0ec4e9dd34ef8bd` (latest verified development head). This update records live remote refs, PR dispositions, and the latest completed exact-head workflow evidence. It is not authorization to merge/close PRs, delete branches, rewrite `master`, publish packages, or deploy Pages.
 
 ### Current remote branch inventory
 
@@ -20,14 +20,14 @@ The live GitHub branch endpoint returns four branches:
 
 | Branch | Current head | Finding |
 |---|---|---|
-| `development` | `4da5c47f43e9d688e5fe0bcbfc50342e10577643` | Active source branch |
+| `development` | `04ac534b3b340f97a90a1ad1d0ec4e9dd34ef8bd` | Active source branch |
 | `master` | `5a4e21e400604b0e6edf569efd05c0c87d3672b2` | Preserve as published-state branch; do not rewrite |
 | `chore/standardize-ci-ontology` | `f8b4111174d0b51f12e6fdb855679d35ad17c042` | Extra branch; open draft PR #2 |
 | `docs/readme-standard` | `61bb7667081b23133f95d9aceb95432c5b8fe948` | Extra branch; open PR #3 |
 
 The permanent two-branch Sith policy remains unmet. No branch is authorized for automatic deletion.
 
-### Open PR disposition review
+## Open PR disposition review
 
 Both open PRs still target the old `development` base `dfc3852ec35c227f6c3c584b2cf124ad9014b5c3` and have not been updated since 2026-10-08.
 
