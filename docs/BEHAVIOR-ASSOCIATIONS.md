@@ -131,3 +131,43 @@ The next implementation should proceed from explicit contracts and tests, not fr
 7. validate the resolved set before FSM_COS composes it.
 
 Keep generic ontology infrastructure generic. The Workshop's canonical nine-layer profile can supply classification context, while independent ontologies remain free to define other structures and behavior semantics.
+
+## 8. First consumer proof: SingularityBunnies
+
+The first real consumer is [SingularityBunnies](https://github.com/TrentBest/SingularityBunnies), coordinated through [Ontology issue #12](https://github.com/TrentBest/TheSingularityWorkshop.Ontology/issues/12) and [Bunnies issue #3](https://github.com/TrentBest/SingularityBunnies/issues/3). The following hierarchy is an illustrative contract test; exact concept identities and domain taxonomy remain decisions for the Bunnies domain owner:
+
+```text
+animal
+  └─ mammal
+      └─ lagomorph
+          └─ rabbit
+              ├─ domestic-rabbit (example specialization)
+              └─ wild-rabbit (example specialization)
+```
+
+A rabbit concept should inherit applicable behavior *contracts* from its explicit semantic ancestors. A rabbit instance should identify its concept and instance-specific traits; it should not carry a copied list of every inherited behavior. A specialization or trait may add a narrowly scoped association, while context-dependent behaviors remain conditional.
+
+Candidate contract families for the first proof include:
+
+- life-cycle and survival;
+- motivation and needs;
+- perception and attention;
+- locomotion and articulation;
+- foraging and resource interaction;
+- social response and coordination.
+
+These names describe semantic requirements to validate with the domain owner. They are not declarations that these contracts or providers already exist.
+
+The boundary is especially important for a living simulation:
+
+- Ontology owns semantic identity, explicit specialization, typed associations, scope, provenance, and explainable inheritance.
+- SingularityBunnies owns rabbit biology/domain truth, lifecycle, needs, motivation, ecology, behavior state, simulation time, and authoritative outcomes.
+- FSM_API owns reusable state-machine definitions and handles; Bunnies decides how its domain uses them.
+- Gestures owns reusable gesture/pose definitions and evaluation; Bunnies owns the quadruped adapter and physical/achieved state.
+- Provider MicroBundles implement versioned behavior contracts.
+- FSM_COS selects and composes compatible providers for an Experience; it does not decide what a rabbit is.
+
+The proof is successful when two rabbit concepts can inherit the same shared behavior requirements without duplicating declarations, a specialization can add a capability, and a resolver can explain every included or rejected association. The resolver returns semantic requirements only. It does not instantiate a rabbit, run an FSM, simulate ecology, select a rendering implementation, or execute a behavior.
+
+Do not infer that every rabbit must execute every inherited behavior in every scene. Environment, life stage, individual state, experience policy, and explicit overrides may affect applicability. Those conditions must be represented as typed scope/context rules and evaluated deterministically; they must not mutate the underlying ontology truth.
+
