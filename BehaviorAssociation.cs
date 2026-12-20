@@ -24,7 +24,6 @@ public enum BehaviorContractRequirement
 public sealed record BehaviorContractReference(string Id, string Version)
 {
     /// <summary>Validates that the contract identity and version are present.</summary>
-    /// <summary>Validates the concept, contract, classification, scope, and provenance.</summary>
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(Id))
@@ -46,6 +45,7 @@ public sealed record BehaviorAssociation(
     string Scope,
     string Provenance)
 {
+    /// <summary>Validates the concept, contract, classification, scope, and provenance.</summary>
     public void Validate()
     {
         Concept.Validate();
