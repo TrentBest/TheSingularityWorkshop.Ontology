@@ -52,9 +52,9 @@ A navigation link is not a package dependency. The Archive adds no runtime depen
 
 ## Build and deployment
 
-The site source is in site/. scripts/build-pages.py copies it into _site/, validates the document language/title, local asset references, visible Jazz Hands signature, and exact StoryBuilder Archive return link, then writes build-info.json with exact source ref/SHA and workflow-run provenance. The single-page artifact must visibly carry the shared signature; a successful check proves the visual handshake is present, not that domain behavior is implemented.
+The site source is in site/. scripts/build-pages.py copies it into _site/, validates the document language/title, local asset references, visible Jazz Hands signature, and exact StoryBuilder Archive return link, then writes build-info.json with exact source ref/SHA and workflow-run provenance. The generated _site/ folder is the Pages artifact.
 
-.github/workflows/pages.yml builds and validates pull requests and development pushes, then uploads the validated artifact. Pull requests never deploy. Push-triggered runs also never deploy: the deploy job is restricted to an explicit `workflow_dispatch` on `development` with the boolean input `deploy: true`. This manual gate is deliberate; a successful build or artifact upload is not publication authorization. When explicitly dispatched, deployment is serialized without cancelling an in-progress publication and delegates to the CiAi reusable workflow pinned to immutable commit `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
+.github/workflows/pages.yml builds and validates pull requests and development pushes, then uploads the validated artifact. Pull requests never deploy. **Every successful push-triggered build on development deploys its exact validated artifact automatically.** A manual workflow_dispatch on development remains available as an explicit operator-triggered deployment path. Deployment is serialized without cancelling an in-progress publication and delegates to the CiAi reusable workflow pinned to immutable commit `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
 
 CiAi's reusable deployer deploys the caller's already-built artifact; it does not build this site. The broader CiAi Pages policy/host-adapter work in [CiAi #91](https://github.com/TrentBest/TheSingularityWorkshop.CiAi/issues/91) is separate and is not represented as complete.
 
@@ -64,4 +64,4 @@ Local build:
 python3 scripts/build-pages.py
 ```
 
-The generated _site/ folder is the Pages artifact. A successful Pages build is evidence about this static site only; it is not evidence that the Ontology package tests passed or that every linked domain capability is implemented.
+A successful Pages build is evidence about this static site only; it is not evidence that the Ontology package tests passed or that every linked domain capability is implemented.
