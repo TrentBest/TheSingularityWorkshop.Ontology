@@ -183,3 +183,17 @@ The boundary is especially important for a living simulation:
 The proof is successful when two rabbit concepts can inherit the same shared behavior requirements without duplicating declarations, a specialization can add a capability, and a resolver can explain every included or rejected association. The resolver returns semantic requirements only. It does not instantiate a rabbit, run an FSM, simulate ecology, select a rendering implementation, or execute a behavior.
 
 Do not infer that every rabbit must execute every inherited behavior in every scene. Environment, life stage, individual state, experience policy, and explicit overrides may affect applicability. Those conditions must be represented as typed scope/context rules and evaluated deterministically; they must not mutate the underlying ontology truth.
+
+## 9. First executable contract slice (2026-12-20)
+
+The first generic implementation now exists on `development`:
+
+- `BehaviorContractReference` carries a non-empty stable contract ID and exact version string.
+- `BehaviorAssociation` types the association as behavior, control, or capability and records required/optional status, scope, and provenance.
+- `OntologyBehaviorResolver` follows only explicit `specializes` relationships (child `Source` to parent `Target`), returns direct and inherited semantic requirements with an explanation path, and orders results deterministically.
+- Reachable specialization cycles fail with an exception rather than producing a partial or arbitrary result.
+- The resolver returns declarations only. It does not discover providers, close provider dependencies, evaluate scope, apply overrides/exclusions/precedence, or execute anything.
+
+The initial tests cover direct and inherited declarations, multiple inheritance, deterministic ordering under reordered input, cycle rejection, ignoring unrelated relationship predicates, and required identity/scope/provenance validation.
+
+This is deliberately a first vertical slice, not completion of issue #12's acceptance criteria. Scope evaluation, override/exclusion rules, dependency closure, provider compatibility/conflicts, ambiguity policy, and full explainability for rejected candidates remain open. No rabbit contract IDs or taxonomy have been frozen; the Bunnies domain owner must confirm those before the first consumer fixture is committed.
