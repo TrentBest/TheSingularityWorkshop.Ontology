@@ -156,16 +156,18 @@ The current Bunnies hierarchy identifies these semantic areas:
 - body coordination;
 - articulation.
 
-These are useful candidate contract families, not a claim that Ontology already owns or implements those systems. The first contract pass should map Bunnies' own names and identities into Ontology references rather than inventing a competing rabbit taxonomy.
+These are useful candidate contract families, not a claim that Ontology already owns or implements those systems. The first contract pass should map Bunnies' own names and identities into Ontology references rather than inventing a competing rabbit taxonomy. Bunnies' latest bounded attention/ear fixture gives the semantic model a concrete perception/attention and articulation-adjacent consumer seam without transferring state ownership to Ontology.
 
 ### Current consumer evidence (2026-12-20)
 
 The Bunnies workstream has already established useful provider-side vocabulary, but the full behavior hierarchy is still being built:
 
-- The native Bunnies simulation currently uses an integer-backed FSM_API handle per live rabbit; the documented live state slice is Wandering/Resting, not the complete life/motivation/perception/locomotion hierarchy.
+- The live native population still uses one integer-backed FSM_API behavior handle per rabbit for the currently documented Wandering/Resting slice; this is not the complete life/motivation/perception/locomotion hierarchy.
 - Gestures exposes reusable rabbit procedures including rest, sniff, graze, groom, startle, flee, listen, hop, and dig. These are named pose/procedure offerings; they do not decide when a rabbit should select them.
 - Bunnies owns the selection and transition decisions through its simulation and FSM_API hierarchy. Gestures evaluates the selected procedure through the Bunnies quadruped adapter and does not become the rabbit's behavioral authority.
-- The current proof is a native adapter/evaluation seam. It is not evidence that Ontology resolves these procedures, that FSM_COS composes them, or that the browser Pages scene is driven by the native adapter.
+- Bunnies has now added a bounded `RabbitAttentionRig` fixture: one perception/attention handle plus independent left/right ear handles, distinct caller-owned contexts, and ordered processing groups. Explicit stimulus presence, bearing, confidence, and threat drive deterministic asymmetric ear responses. Tests cover asymmetry, escalation, invalid inputs, and replay.
+- This attention/ear fixture is not yet wired into every live `RabbitPopulation` instance, is not a concrete model rig, and does not claim physically achieved ear motion. The browser Pages scene is also not yet driven by the native adapter. These are separate integration milestones.
+- None of this is evidence that Ontology resolves the procedures or that FSM_COS composes their providers; the semantic resolver remains a separate contract layer.
 
 This evidence suggests a clean first mapping: Ontology can identify reusable requirements such as `rabbit.behavior.rest` or `rabbit.behavior.flee` as versioned semantic contracts only after the owning repositories agree on stable IDs and exact versions. Gestures procedure names can then be linked as provider manifestations; they must not be treated as Ontology identities by coincidence. Bunnies remains free to select a procedure based on its own authoritative observations, motivation, and FSM_API state.
 
