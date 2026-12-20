@@ -63,7 +63,7 @@ public sealed class OntologyBehaviorResolverTests
         Assert.Equal(
             new[] { "life.basic", "locomotion.general", "perception.attention", "social.response" },
             first.Select(item => item.Association.Contract.Id));
-        Assert.Single(first.Where(item => !item.IsInherited));
+        Assert.Single(first, item => !item.IsInherited);
     }
 
     [Fact]
@@ -103,11 +103,15 @@ public sealed class OntologyBehaviorResolverTests
         var valid = Association(Concept("rabbit"), "rabbit.behavior.rest");
         valid.Validate();
 
-        Assert.Throws<ArgumentException>(() =>
-            valid with { Contract = new BehaviorContractReference("", "1.0.0") }.Validate());
-        Assert.Throws<ArgumentException>(() =>
-            valid with { Scope = " " }.Validate());
-        Assert.Throws<ArgumentException>(() =>
-            valid with { Provenance = "" }.Validate());
+        var emptyContract = valid with
+        {
+            Contract = new BehaviorContractReference("", "1.0.0")
+        };
+        var emptyScope = valid with { Scope = " " };
+        var emptyProvenance = valid with { Provenance = "" };
+
+        Assert.Throws<ArgumentException>(() => emptyContract.Validate());
+        Assert.Throws<ArgumentException>(() => emptyScope.Validate());
+        Assert.Throws<ArgumentException>(() => emptyProvenance.Validate());
     }
 }
