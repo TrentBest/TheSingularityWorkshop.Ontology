@@ -3,21 +3,28 @@ namespace TheSingularityWorkshop.Ontology;
 /// <summary>The semantic category of a reusable contract associated with a concept.</summary>
 public enum BehaviorAssociationKind
 {
+    /// <summary>Associates a concept with a behavior contract.</summary>
     Behavior,
+    /// <summary>Associates a concept with a control contract.</summary>
     Control,
+    /// <summary>Associates a concept with a capability contract.</summary>
     Capability
 }
 
 /// <summary>Whether a consumer must satisfy an associated contract.</summary>
 public enum BehaviorContractRequirement
 {
+    /// <summary>The contract may be used when available.</summary>
     Optional,
+    /// <summary>The contract must be satisfied by a compatible consumer.</summary>
     Required
 }
 
 /// <summary>A stable, independently versioned semantic contract identity.</summary>
 public sealed record BehaviorContractReference(string Id, string Version)
 {
+    /// <summary>Validates that the contract identity and version are present.</summary>
+    /// <summary>Validates the concept, contract, classification, scope, and provenance.</summary>
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(Id))
@@ -64,6 +71,7 @@ public sealed record ResolvedBehaviorAssociation(
     BehaviorAssociation Association,
     IReadOnlyList<OntologyAddress> InheritancePath)
 {
+    /// <summary>Gets whether the association was inherited from an ancestor concept.</summary>
     public bool IsInherited => InheritancePath.Count > 1;
 }
 
@@ -74,8 +82,17 @@ public sealed record ResolvedBehaviorAssociation(
 /// </summary>
 public static class OntologyBehaviorResolver
 {
+    /// <summary>The exact predicate used for child-to-parent specialization edges.</summary>
     public const string SpecializesPredicate = "specializes";
 
+    /// <summary>
+    /// Resolves direct and inherited contract associations for a concept using
+    /// explicit specialization edges, rejecting reachable inheritance cycles.
+    /// </summary>
+    /// <param name="concept">The concept whose applicable associations are requested.</param>
+    /// <param name="relationships">The ontology relationships to inspect.</param>
+    /// <param name="associations">The declared semantic contract associations.</param>
+    /// <returns>Deterministically ordered associations with their inheritance paths.</returns>
     public static IReadOnlyList<ResolvedBehaviorAssociation> Resolve(
         OntologyAddress concept,
         IEnumerable<OntologyRelationship> relationships,
