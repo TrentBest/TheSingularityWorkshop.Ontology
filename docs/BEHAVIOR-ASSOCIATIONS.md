@@ -147,16 +147,29 @@ animal
 
 A rabbit concept should inherit applicable behavior *contracts* from its explicit semantic ancestors. A rabbit instance should identify its concept and instance-specific traits; it should not carry a copied list of every inherited behavior. A specialization or trait may add a narrowly scoped association, while context-dependent behaviors remain conditional.
 
-Candidate contract families for the first proof include:
+The current Bunnies hierarchy identifies these semantic areas:
 
-- life-cycle and survival;
+- life and lifecycle;
 - motivation and needs;
 - perception and attention;
-- locomotion and articulation;
-- foraging and resource interaction;
-- social response and coordination.
+- locomotion;
+- body coordination;
+- articulation.
 
-These names describe semantic requirements to validate with the domain owner. They are not declarations that these contracts or providers already exist.
+These are useful candidate contract families, not a claim that Ontology already owns or implements those systems. The first contract pass should map Bunnies' own names and identities into Ontology references rather than inventing a competing rabbit taxonomy.
+
+### Current consumer evidence (2026-12-20)
+
+The Bunnies workstream has already established useful provider-side vocabulary, but the full behavior hierarchy is still being built:
+
+- The native Bunnies simulation currently uses an integer-backed FSM_API handle per live rabbit; the documented live state slice is Wandering/Resting, not the complete life/motivation/perception/locomotion hierarchy.
+- Gestures exposes reusable rabbit procedures including rest, sniff, graze, groom, startle, flee, listen, hop, and dig. These are named pose/procedure offerings; they do not decide when a rabbit should select them.
+- Bunnies owns the selection and transition decisions through its simulation and FSM_API hierarchy. Gestures evaluates the selected procedure through the Bunnies quadruped adapter and does not become the rabbit's behavioral authority.
+- The current proof is a native adapter/evaluation seam. It is not evidence that Ontology resolves these procedures, that FSM_COS composes them, or that the browser Pages scene is driven by the native adapter.
+
+This evidence suggests a clean first mapping: Ontology can identify reusable requirements such as `rabbit.behavior.rest` or `rabbit.behavior.flee` as versioned semantic contracts only after the owning repositories agree on stable IDs and exact versions. Gestures procedure names can then be linked as provider manifestations; they must not be treated as Ontology identities by coincidence. Bunnies remains free to select a procedure based on its own authoritative observations, motivation, and FSM_API state.
+
+### Ownership and acceptance
 
 The boundary is especially important for a living simulation:
 
@@ -170,4 +183,3 @@ The boundary is especially important for a living simulation:
 The proof is successful when two rabbit concepts can inherit the same shared behavior requirements without duplicating declarations, a specialization can add a capability, and a resolver can explain every included or rejected association. The resolver returns semantic requirements only. It does not instantiate a rabbit, run an FSM, simulate ecology, select a rendering implementation, or execute a behavior.
 
 Do not infer that every rabbit must execute every inherited behavior in every scene. Environment, life stage, individual state, experience policy, and explicit overrides may affect applicability. Those conditions must be represented as typed scope/context rules and evaluated deterministically; they must not mutate the underlying ontology truth.
-
