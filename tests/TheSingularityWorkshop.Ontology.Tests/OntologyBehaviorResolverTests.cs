@@ -57,7 +57,9 @@ public sealed class OntologyBehaviorResolverTests
         var first = OntologyBehaviorResolver.Resolve(rabbit, relationships, declarations);
         var second = OntologyBehaviorResolver.Resolve(rabbit, relationships.Reverse(), declarations.Reverse());
 
-        Assert.Equal(\n            first.Select(item => (item.Association, string.Join(\" > \", item.InheritancePath))),\n            second.Select(item => (item.Association, string.Join(\" > \", item.InheritancePath))));
+        Assert.Equal(
+            first.Select(item => (item.Association, string.Join(" > ", item.InheritancePath))),
+            second.Select(item => (item.Association, string.Join(" > ", item.InheritancePath))));
         Assert.Equal(
             new[] { "life.basic", "locomotion.general", "perception.attention", "social.response" },
             first.Select(item => item.Association.Contract.Id));
