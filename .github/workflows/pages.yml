@@ -41,7 +41,7 @@ jobs:
         with:
           path: _site
   deploy:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && github.ref == 'refs/heads/development' }}
+    if: ${{ github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) }}
     needs: build
     permissions:
       contents: read
