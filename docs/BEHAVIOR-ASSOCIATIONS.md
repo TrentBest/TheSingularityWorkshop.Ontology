@@ -199,3 +199,17 @@ The first generic implementation now exists on `development`:
 The initial tests cover direct and inherited declarations, multiple inheritance, deterministic ordering under reordered input, cycle rejection, ignoring unrelated relationship predicates, and required identity/scope/provenance validation.
 
 This is deliberately a first vertical slice, not completion of issue #12's acceptance criteria. Scope evaluation, override/exclusion rules, dependency closure, provider compatibility/conflicts, ambiguity policy, and full explainability for rejected candidates remain open. No rabbit contract IDs or taxonomy have been frozen; the Bunnies domain owner must confirm those before the first consumer fixture is committed.
+
+## 10. Typed scope and context filtering (2026-12-21)
+
+The resolver now has a typed context-aware overload while preserving the original context-free overload:
+
+- `BehaviorAssociationScopeKind` distinguishes **Global**, **Experience**, **Environment**, and **Instance** scopes.
+- `BehaviorAssociationScope` validates the scope kind and target. Global scope has no target; scoped declarations require a concrete target. The compatibility target `any` is supported for experience/environment/instance scopes.
+- `BehaviorResolutionContext` carries optional experience, environment, and instance identifiers.
+- The context-aware resolver includes global declarations and only includes scoped declarations whose target matches the corresponding context identifier exactly. A scoped declaration is excluded when its context identifier is absent.
+- The existing string scope constructor remains available for compatibility and parses stable forms such as `global`, `experience:survival`, `environment:meadow`, and `instance:rabbit-17`. A typed-scope constructor is also available.
+
+This slice deliberately does **not** define precedence between overlapping declarations, override/exclusion semantics, or dependency closure. It retains all matching semantic declarations and orders them deterministically. A context is supplied by the Experience/application owner; Ontology does not infer an environment, life stage, or individual state. The `any` target means “any supplied identifier in this dimension,” not “match when the context is absent.”
+
+The focused tests cover exact matching across all three scoped dimensions, global inclusion, missing-context exclusion, and malformed scope rejection. This remains a semantic contract layer, not a provider resolver or runtime behavior engine.
