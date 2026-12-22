@@ -263,9 +263,9 @@ public static class OntologyBehaviorResolver
         scope.Kind switch
         {
             BehaviorAssociationScopeKind.Global => true,
-            BehaviorAssociationScopeKind.Experience => string.Equals(scope.Target, context.ExperienceId, StringComparison.Ordinal),
-            BehaviorAssociationScopeKind.Environment => string.Equals(scope.Target, context.EnvironmentId, StringComparison.Ordinal),
-            BehaviorAssociationScopeKind.Instance => string.Equals(scope.Target, context.InstanceId, StringComparison.Ordinal),
+            BehaviorAssociationScopeKind.Experience => scope.Target == "any" ? context.ExperienceId is not null : string.Equals(scope.Target, context.ExperienceId, StringComparison.Ordinal),
+            BehaviorAssociationScopeKind.Environment => scope.Target == "any" ? context.EnvironmentId is not null : string.Equals(scope.Target, context.EnvironmentId, StringComparison.Ordinal),
+            BehaviorAssociationScopeKind.Instance => scope.Target == "any" ? context.InstanceId is not null : string.Equals(scope.Target, context.InstanceId, StringComparison.Ordinal),
             _ => false
         };
 
