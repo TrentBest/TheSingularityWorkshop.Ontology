@@ -11,6 +11,79 @@ public enum BehaviorAssociationKind
     Capability
 }
 
+/// <summary>The context dimension that constrains a semantic association.</summary>
+public enum BehaviorAssociationScopeKind
+{
+    /// <summary>The association applies in every resolution context.</summary>
+    Global,
+    /// <summary>The association applies to one experience.</summary>
+    Experience,
+    /// <summary>The association applies in one environment.</summary>
+    Environment,
+    /// <summary>The association applies to one entity instance.</summary>
+    Instance
+}
+
+/// <summary>A validated, typed scope for a behavior association.</summary>
+public sealed record BehaviorAssociationScope(BehaviorAssociationScopeKind Kind, string? Target = null)
+{
+    /// <summary>Creates an association scope that applies globally.</summary>
+    public static BehaviorAssociationScope Global { get; } = new(BehaviorAssociationScopeKind.Global);
+
+    /// <summary>Validates the scope kind and target.</summary>
+    public void Validate()
+    {
+        if (!Enum.IsDefined(Kind))
+            throw new ArgumentOutOfRangeException(nameof(Kind));
+        if (Kind == BehaviorAssociationScopeKind.Global)
+        {
+            if (!string.IsNullOrWhiteSpace(Target))
+                throw new ArgumentException("Global scope cannot have a target.", nameof(Target));
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(Target) || Target.Trim() != Target || Target == "*")
+            throw new ArgumentException("A non-global scope requires a specific, non-wildcard target.", nameof(Target));
+    }
+
+    /// <summary>Parses the stable textual form kind:target; global is written as global.</summary>
+    public static BehaviorAssociationScope Parse(string value)
+    {
+        if (string.Equals(value, "global", StringComparison.Ordinal))
+            return Global;
+        var separator = value.IndexOf(':');
+        if (separator <= 0 || separator == value.Length - 1)
+            throw new ArgumentException("Scope must be 'global' or '<kind>:<target>'.", nameof(value));
+        var kind = value[..separator] switch
+        {
+            "experience" => BehaviorAssociationScopeKind.Experience,
+            "environment" => BehaviorAssociationScopeKind.Environment,
+            "instance" => BehaviorAssociationScopeKind.Instance,
+            _ => throw new ArgumentException("Unknown association scope kind.", nameof(value))
+        };
+        var scope = new BehaviorAssociationScope(kind, value[(separator + 1)..]);
+        scope.Validate();
+        return scope;
+    }
+}
+
+/// <summary>The context dimension that may satisfy a scoped association.</summary>
+public sealed record BehaviorResolutionContext(string? ExperienceId = null, string? EnvironmentId = null, string? InstanceId = null)
+{
+    /// <summary>Validates any supplied context identifiers.</summary>
+    public void Validate()
+    {
+        ValidateIdentifier(ExperienceId, nameof(ExperienceId));
+        ValidateIdentifier(EnvironmentId, nameof(EnvironmentId));
+        ValidateIdentifier(InstanceId, nameof(InstanceId));
+    }
+
+    private static void ValidateIdentifier(string? value, string name)
+    {
+        if (value is not null && (string.IsNullOrWhiteSpace(value) || value.Trim() != value))
+            throw new ArgumentException("Context identifiers must be non-empty and have no surrounding whitespace.", name);
+    }
+}
+
 /// <summary>Whether a consumer must satisfy an associated contract.</summary>
 public enum BehaviorContractRequirement
 {
@@ -46,6 +119,25 @@ public sealed record BehaviorAssociation(
     string Provenance)
 {
     /// <summary>Validates the concept, contract, classification, scope, and provenance.</summary>
+    /// <summary>Gets the typed scope represented by the stable textual scope value.</summary>
+    public BehaviorAssociationScope TypedScope => BehaviorAssociationScope.Parse(Scope);
+
+    /// <summary>Creates an association using a typed scope.</summary>
+    public BehaviorAssociation(
+        OntologyAddress concept,
+        BehaviorContractReference contract,
+        BehaviorAssociationKind kind,
+        BehaviorContractRequirement requirement,
+        BehaviorAssociationScope scope,
+        string provenance)
+        : this(concept, contract, kind, requirement,
+            scope is null ? throw new ArgumentNullException(nameof(scope)) :
+                scope.Kind == BehaviorAssociationScopeKind.Global ? "global" :
+                $"{scope.Kind.ToString().ToLowerInvariant()}:{scope.Target}", provenance)
+    {
+        scope.Validate();
+    }
+
     public void Validate()
     {
         Concept.Validate();
@@ -57,6 +149,7 @@ public sealed record BehaviorAssociation(
             throw new ArgumentOutOfRangeException(nameof(Requirement));
         if (string.IsNullOrWhiteSpace(Scope))
             throw new ArgumentException("Association scope is required.", nameof(Scope));
+        TypedScope.Validate();
         if (string.IsNullOrWhiteSpace(Provenance))
             throw new ArgumentException("Association provenance is required.", nameof(Provenance));
     }
@@ -96,7 +189,29 @@ public static class OntologyBehaviorResolver
     public static IReadOnlyList<ResolvedBehaviorAssociation> Resolve(
         OntologyAddress concept,
         IEnumerable<OntologyRelationship> relationships,
-        IEnumerable<BehaviorAssociation> associations)
+        IEnumerable<BehaviorAssociation> associations) =>
+        ResolveCore(concept, relationships, associations, null);
+
+    /// <summary>
+    /// Resolves associations and retains only global declarations or declarations
+    /// whose typed scope target exactly matches the supplied context.
+    /// </summary>
+    public static IReadOnlyList<ResolvedBehaviorAssociation> Resolve(
+        OntologyAddress concept,
+        IEnumerable<OntologyRelationship> relationships,
+        IEnumerable<BehaviorAssociation> associations,
+        BehaviorResolutionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        context.Validate();
+        return ResolveCore(concept, relationships, associations, context);
+    }
+
+    private static IReadOnlyList<ResolvedBehaviorAssociation> ResolveCore(
+        OntologyAddress concept,
+        IEnumerable<OntologyRelationship> relationships,
+        IEnumerable<BehaviorAssociation> associations,
+        BehaviorResolutionContext? context)
     {
         concept.Validate();
         ArgumentNullException.ThrowIfNull(relationships);
@@ -130,6 +245,7 @@ public static class OntologyBehaviorResolver
 
         var resolved = declarations
             .Where(declaration => paths.ContainsKey(declaration.Concept))
+            .Where(declaration => context is null || IsInScope(declaration.TypedScope, context))
             .Select(declaration => new ResolvedBehaviorAssociation(
                 declaration,
                 paths[declaration.Concept]))
@@ -142,6 +258,16 @@ public static class OntologyBehaviorResolver
 
         return Array.AsReadOnly(resolved);
     }
+
+    private static bool IsInScope(BehaviorAssociationScope scope, BehaviorResolutionContext context) =>
+        scope.Kind switch
+        {
+            BehaviorAssociationScopeKind.Global => true,
+            BehaviorAssociationScopeKind.Experience => string.Equals(scope.Target, context.ExperienceId, StringComparison.Ordinal),
+            BehaviorAssociationScopeKind.Environment => string.Equals(scope.Target, context.EnvironmentId, StringComparison.Ordinal),
+            BehaviorAssociationScopeKind.Instance => string.Equals(scope.Target, context.InstanceId, StringComparison.Ordinal),
+            _ => false
+        };
 
     private static void Visit(
         OntologyAddress current,
