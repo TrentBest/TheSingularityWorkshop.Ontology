@@ -98,6 +98,54 @@ public sealed class OntologyBehaviorResolverTests
     }
 
     [Fact]
+    public void Resolver_filters_typed_scopes_against_explicit_context()
+    {
+        var rabbit = Concept("rabbit");
+        var declarations = new[]
+        {
+            Association(rabbit, "global.contract") with { Scope = "global" },
+            Association(rabbit, "experience.contract") with { Scope = "experience:habitat-sim" },
+            Association(rabbit, "environment.contract") with { Scope = "environment:meadow" },
+            Association(rabbit, "instance.contract") with { Scope = "instance:rabbit-17" },
+            Association(rabbit, "other-experience.contract") with { Scope = "experience:arena" }
+        };
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            rabbit, [], declarations,
+            new BehaviorResolutionContext("habitat-sim", "meadow", "rabbit-17"));
+
+        Assert.Equal(
+            new[] { "environment.contract", "experience.contract", "global.contract", "instance.contract" },
+            resolved.Select(item => item.Association.Contract.Id));
+    }
+
+    [Fact]
+    public void Resolver_excludes_scoped_associations_when_context_is_missing()
+    {
+        var rabbit = Concept("rabbit");
+        var declarations = new[]
+        {
+            Association(rabbit, "global.contract") with { Scope = "global" },
+            Association(rabbit, "experience.contract") with { Scope = "experience:any" }
+        };
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            rabbit, [], declarations, new BehaviorResolutionContext());
+
+        var result = Assert.Single(resolved);
+        Assert.Equal("global.contract", result.Association.Contract.Id);
+    }
+
+    [Fact]
+    public void Typed_scope_rejects_unknown_kinds_and_wildcard_targets()
+    {
+        Assert.Throws<ArgumentException>(() => BehaviorAssociationScope.Parse("planet:earth"));
+        Assert.Throws<ArgumentException>(() => BehaviorAssociationScope.Parse("experience:*"));
+        Assert.Throws<ArgumentException>(() =>
+            new BehaviorAssociationScope(BehaviorAssociationScopeKind.Global, "habitat-sim").Validate());
+    }
+
+    [Fact]
     public void Association_requires_exact_contract_version_scope_and_provenance()
     {
         var valid = Association(Concept("rabbit"), "rabbit.behavior.rest");
