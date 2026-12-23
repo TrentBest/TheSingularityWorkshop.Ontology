@@ -106,6 +106,23 @@ public sealed record BehaviorContractReference(string Id, string Version)
     }
 }
 
+/// <summary>An exact inherited association identity that an explicit declaration replaces.</summary>
+public sealed record BehaviorAssociationOverride(
+    OntologyAddress Concept,
+    BehaviorContractReference Contract,
+    BehaviorAssociationKind Kind)
+{
+    /// <summary>Validates the exact association identity being replaced.</summary>
+    public void Validate()
+    {
+        Concept.Validate();
+        ArgumentNullException.ThrowIfNull(Contract);
+        Contract.Validate();
+        if (!Enum.IsDefined(Kind))
+            throw new ArgumentOutOfRangeException(nameof(Kind));
+    }
+}
+
 /// <summary>
 /// Declares that a concept is associated with a semantic contract. This is a
 /// requirement declaration only; it does not identify or execute a provider.
@@ -116,7 +133,8 @@ public sealed record BehaviorAssociation(
     BehaviorAssociationKind Kind,
     BehaviorContractRequirement Requirement,
     string Scope,
-    string Provenance)
+    string Provenance,
+    BehaviorAssociationOverride? Overrides = null)
 {
     /// <summary>Gets the typed scope represented by the stable textual scope value.</summary>
     public BehaviorAssociationScope TypedScope => BehaviorAssociationScope.Parse(Scope);
@@ -150,6 +168,9 @@ public sealed record BehaviorAssociation(
         if (string.IsNullOrWhiteSpace(Scope))
             throw new ArgumentException("Association scope is required.", nameof(Scope));
         TypedScope.Validate();
+        Overrides?.Validate();
+        if (Overrides is not null && Overrides.Concept == Concept)
+            throw new ArgumentException("An association can only override an association declared on an ancestor concept.", nameof(Overrides));
         if (string.IsNullOrWhiteSpace(Provenance))
             throw new ArgumentException("Association provenance is required.", nameof(Provenance));
     }
@@ -243,9 +264,42 @@ public static class OntologyBehaviorResolver
         var active = new HashSet<OntologyAddress>();
         Visit(concept, [concept], parents, paths, active);
 
-        var resolved = declarations
+        var applicable = declarations
             .Where(declaration => paths.ContainsKey(declaration.Concept))
             .Where(declaration => context is null || IsInScope(declaration.TypedScope, context))
+            .ToArray();
+
+        var overrides = applicable.Where(declaration => declaration.Overrides is not null).ToArray();
+        if (overrides.Length > 0 && context is null)
+            throw new InvalidOperationException("Explicit association overrides require a resolution context.");
+
+        var suppressed = new HashSet<BehaviorAssociation>();
+        var overrideTargets = new HashSet<(OntologyAddress Concept, string ContractId, string ContractVersion, BehaviorAssociationKind Kind)>();
+        foreach (var declaration in overrides)
+        {
+            var target = declaration.Overrides!;
+            var ancestorPath = paths[declaration.Concept];
+            var targetIndex = ancestorPath.ToList().FindIndex(address => address == target.Concept);
+            if (targetIndex <= 0)
+                throw new InvalidOperationException($"Override target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
+
+            var matches = applicable.Where(candidate =>
+                candidate.Concept == target.Concept &&
+                candidate.Contract == target.Contract &&
+                candidate.Kind == target.Kind).ToArray();
+            if (matches.Length != 1)
+                throw new InvalidOperationException(
+                    $"Override from '{declaration.Concept}' must identify exactly one applicable inherited association; found {matches.Length}.");
+
+            var key = (target.Concept, target.Contract.Id, target.Contract.Version, target.Kind);
+            if (!overrideTargets.Add(key))
+                throw new InvalidOperationException($"Multiple declarations override the same inherited association '{target.Contract.Id}@{target.Contract.Version}'.");
+
+            suppressed.Add(matches[0]);
+        }
+
+        var resolved = applicable
+            .Where(declaration => !suppressed.Contains(declaration))
             .Select(declaration => new ResolvedBehaviorAssociation(
                 declaration,
                 paths[declaration.Concept]))
