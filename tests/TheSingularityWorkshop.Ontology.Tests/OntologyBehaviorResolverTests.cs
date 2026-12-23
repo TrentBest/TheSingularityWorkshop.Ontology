@@ -146,6 +146,77 @@ public sealed class OntologyBehaviorResolverTests
     }
 
     [Fact]
+    public void Resolver_applies_only_an_explicit_override_of_an_inherited_association()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var inherited = Association(animal, "locomotion.general");
+        var replacement = Association(rabbit, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                animal,
+                new BehaviorContractReference("locomotion.general", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            rabbit, relationships, [inherited, replacement], new BehaviorResolutionContext());
+
+        var result = Assert.Single(resolved);
+        Assert.Equal("locomotion.rabbit-specific", result.Association.Contract.Id);
+        Assert.False(result.IsInherited);
+    }
+
+    [Fact]
+    public void Resolver_rejects_override_without_exactly_one_inherited_target()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var replacement = Association(rabbit, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                animal,
+                new BehaviorContractReference("locomotion.missing", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [replacement], new BehaviorResolutionContext()));
+    }
+
+    [Fact]
+    public void Resolver_requires_context_before_applying_explicit_overrides()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var replacement = Association(rabbit, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                animal,
+                new BehaviorContractReference("locomotion.general", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [replacement]));
+    }
+
+    [Fact]
     public void Association_requires_exact_contract_version_scope_and_provenance()
     {
         var valid = Association(Concept("rabbit"), "rabbit.behavior.rest");
