@@ -213,3 +213,19 @@ The resolver now has a typed context-aware overload while preserving the origina
 This slice deliberately does **not** define precedence between overlapping declarations, override/exclusion semantics, or dependency closure. It retains all matching semantic declarations and orders them deterministically. A context is supplied by the Experience/application owner; Ontology does not infer an environment, life stage, or individual state. The `any` target means “any supplied identifier in this dimension,” not “match when the context is absent.”
 
 The focused tests cover exact matching across all three scoped dimensions, global inclusion, missing-context exclusion, and malformed scope rejection. This remains a semantic contract layer, not a provider resolver or runtime behavior engine.
+
+## 11. Explicit inherited-association overrides (2026-12-23)
+
+The resolver now supports an explicit replacement declaration through the Overrides property on BehaviorAssociation. An override identifies the exact inherited association by its declaring concept, contract ID, contract version, and association kind.
+
+Resolution applies these rules:
+
+- The overriding declaration must be on a concept whose explicit specialization path contains the target concept as an ancestor.
+- The target must identify exactly one applicable declaration after context filtering. Missing or ambiguous targets fail closed.
+- The override is applied only when the overriding declaration itself is in scope for the supplied BehaviorResolutionContext.
+- A context is mandatory when any override declaration participates; the legacy context-free overload rejects such input rather than guessing which scoped declarations apply.
+- Multiple declarations attempting to override the same target are rejected as ambiguous.
+- The replacement declaration remains in the resolved set; only the exact inherited target declaration is suppressed.
+- No implicit precedence is inferred from concept depth, scope breadth, declaration order, or contract name.
+
+This is a deliberately narrow replacement mechanism, not a general priority system. It does not suppress unrelated contracts, remove a requirement without a replacement, choose providers, or resolve provider compatibility. Explicit exclusions and broader conflict policy remain separate work.
