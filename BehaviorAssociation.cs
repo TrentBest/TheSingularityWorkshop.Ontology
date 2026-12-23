@@ -118,7 +118,6 @@ public sealed record BehaviorAssociation(
     string Scope,
     string Provenance)
 {
-    /// <summary>Validates the concept, contract, classification, scope, and provenance.</summary>
     /// <summary>Gets the typed scope represented by the stable textual scope value.</summary>
     public BehaviorAssociationScope TypedScope => BehaviorAssociationScope.Parse(Scope);
 
@@ -138,6 +137,7 @@ public sealed record BehaviorAssociation(
         scope.Validate();
     }
 
+    /// <summary>Validates the concept, contract, classification, scope, and provenance.</summary>
     public void Validate()
     {
         Concept.Validate();
