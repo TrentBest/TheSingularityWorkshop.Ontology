@@ -165,7 +165,7 @@ public sealed class OntologyBehaviorResolverTests
         };
 
         var resolved = OntologyBehaviorResolver.Resolve(
-            rabbit, relationships, [inherited, replacement], new BehaviorResolutionContext());
+            rabbit, relationships, [inherited, replacement], new BehaviorResolutionContext(ExperienceId: "bunnies-fixture"));
 
         var result = Assert.Single(resolved);
         Assert.Equal("locomotion.rabbit-specific", result.Association.Contract.Id);
