@@ -278,7 +278,9 @@ public static class OntologyBehaviorResolver
         foreach (var declaration in overrides)
         {
             var target = declaration.Overrides!;
-            var pathToTarget = paths[target.Concept];
+            if (!paths.TryGetValue(target.Concept, out var pathToTarget))
+                throw new InvalidOperationException($"Override target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
+
             var declarationIndex = pathToTarget.ToList().FindIndex(address => address == declaration.Concept);
             var targetIndex = pathToTarget.Count - 1;
             if (declarationIndex < 0 || declarationIndex >= targetIndex)
