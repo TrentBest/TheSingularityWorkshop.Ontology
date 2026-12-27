@@ -173,6 +173,29 @@ public sealed class OntologyBehaviorResolverTests
     }
 
     [Fact]
+    public void Resolver_rejects_override_target_outside_the_specialization_ancestry()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var fox = Concept("fox");
+        var replacement = Association(rabbit, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                fox,
+                new BehaviorContractReference("locomotion.general", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [replacement], new BehaviorResolutionContext()));
+    }
+
+    [Fact]
     public void Resolver_rejects_override_without_exactly_one_inherited_target()
     {
         var animal = Concept("animal");
