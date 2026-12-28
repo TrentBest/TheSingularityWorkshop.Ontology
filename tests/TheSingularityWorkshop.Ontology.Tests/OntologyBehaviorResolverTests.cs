@@ -240,6 +240,41 @@ public sealed class OntologyBehaviorResolverTests
     }
 
     [Fact]
+    public void Resolver_exclusion_removes_only_the_named_inherited_association_without_replacement()
+    {
+        var animal = Concept("animal");
+        var socialAnimal = Concept("social-animal");
+        var rabbit = Concept("rabbit");
+        var animalDeclaration = Association(animal, "locomotion.general") with { Scope = "global" };
+        var socialDeclaration = Association(socialAnimal, "social.response") with { Scope = "global" };
+        var rabbitDeclaration = Association(rabbit, "perception.attention") with
+        {
+            Scope = "global",
+            Excludes = new[]
+            {
+                new BehaviorAssociationExclusion(
+                    animal,
+                    new BehaviorContractReference("locomotion.general", "1.0.0"),
+                    BehaviorAssociationKind.Behavior)
+            }
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, socialAnimal),
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            rabbit, relationships, [animalDeclaration, socialDeclaration, rabbitDeclaration],
+            new BehaviorResolutionContext(ExperienceId: "bunnies-fixture"));
+
+        Assert.Equal(
+            new[] { "perception.attention", "social.response" },
+            resolved.Select(item => item.Association.Contract.Id));
+        Assert.DoesNotContain(resolved, item => item.Association == animalDeclaration);
+        Assert.Contains(resolved, item => item.Association == socialDeclaration && item.IsInherited);
+    }
+    [Fact]
     public void Resolver_override_suppresses_only_the_named_parent_in_multiple_inheritance()
     {
         var animal = Concept("animal");
