@@ -228,4 +228,12 @@ Resolution applies these rules:
 - The replacement declaration remains in the resolved set; only the exact inherited target declaration is suppressed.
 - No implicit precedence is inferred from concept depth, scope breadth, declaration order, or contract name.
 
-This is a deliberately narrow replacement mechanism, not a general priority system. It does not suppress unrelated contracts, remove a requirement without a replacement, choose providers, or resolve provider compatibility. Explicit exclusions and broader conflict policy remain separate work.
+This is a deliberately narrow replacement mechanism, not a general priority system. It does not suppress unrelated contracts, remove a requirement without a replacement, choose providers, or resolve provider compatibility.
+
+## 12. Explicit inherited-association exclusions (2026-12-27)
+
+A specialization may also explicitly exclude one inherited association without declaring a replacement. `BehaviorAssociation.Excludes` carries one or more exact targets, each identified by declaring concept, contract ID, exact version, and association kind.
+
+Exclusions follow the same fail-closed ancestry and context rules as overrides: the declaring concept must be a descendant of the target; the target must identify exactly one applicable inherited declaration after scope filtering; and a resolution context is mandatory whenever an exclusion participates. Duplicate targets across overrides and exclusions are rejected. An exclusion suppresses only its named declaration, leaving sibling inheritance paths and unrelated requirements intact. Exclusions do not imply provider selection, dependency removal, or general precedence.
+
+Dependency closure remains a separate semantic design step. Ontology must not silently absorb provider-internal dependencies: those belong to the provider contract and FSM_COS composition boundary.
