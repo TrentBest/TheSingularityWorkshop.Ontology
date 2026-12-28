@@ -123,6 +123,23 @@ public sealed record BehaviorAssociationOverride(
     }
 }
 
+/// <summary>An exact inherited association identity that a concept explicitly excludes.</summary>
+public sealed record BehaviorAssociationExclusion(
+    OntologyAddress Concept,
+    BehaviorContractReference Contract,
+    BehaviorAssociationKind Kind)
+{
+    /// <summary>Validates the exact association identity being excluded.</summary>
+    public void Validate()
+    {
+        Concept.Validate();
+        ArgumentNullException.ThrowIfNull(Contract);
+        Contract.Validate();
+        if (!Enum.IsDefined(Kind))
+            throw new ArgumentOutOfRangeException(nameof(Kind));
+    }
+}
+
 /// <summary>
 /// Declares that a concept is associated with a semantic contract. This is a
 /// requirement declaration only; it does not identify or execute a provider.
@@ -134,7 +151,8 @@ public sealed record BehaviorAssociation(
     BehaviorContractRequirement Requirement,
     string Scope,
     string Provenance,
-    BehaviorAssociationOverride? Overrides = null)
+    BehaviorAssociationOverride? Overrides = null,
+    IReadOnlyList<BehaviorAssociationExclusion>? Excludes = null)
 {
     /// <summary>Gets the typed scope represented by the stable textual scope value.</summary>
     public BehaviorAssociationScope TypedScope => BehaviorAssociationScope.Parse(Scope);
@@ -169,6 +187,16 @@ public sealed record BehaviorAssociation(
             throw new ArgumentException("Association scope is required.", nameof(Scope));
         TypedScope.Validate();
         Overrides?.Validate();
+        if (Excludes is not null)
+        {
+            foreach (var exclusion in Excludes)
+            {
+                ArgumentNullException.ThrowIfNull(exclusion);
+                exclusion.Validate();
+                if (exclusion.Concept == Concept)
+                    throw new ArgumentException("An association can only exclude an association declared on an ancestor concept.", nameof(Excludes));
+            }
+        }
         if (Overrides is not null && Overrides.Concept == Concept)
             throw new ArgumentException("An association can only override an association declared on an ancestor concept.", nameof(Overrides));
         if (string.IsNullOrWhiteSpace(Provenance))
@@ -270,11 +298,12 @@ public static class OntologyBehaviorResolver
             .ToArray();
 
         var overrides = applicable.Where(declaration => declaration.Overrides is not null).ToArray();
-        if (overrides.Length > 0 && context is null)
-            throw new InvalidOperationException("Explicit association overrides require a resolution context.");
+        var exclusions = applicable.Where(declaration => declaration.Excludes is { Count: > 0 }).ToArray();
+        if ((overrides.Length > 0 || exclusions.Length > 0) && context is null)
+            throw new InvalidOperationException("Explicit association overrides and exclusions require a resolution context.");
 
         var suppressed = new HashSet<BehaviorAssociation>();
-        var overrideTargets = new HashSet<(OntologyAddress Concept, string ContractId, string ContractVersion, BehaviorAssociationKind Kind)>();
+        var explicitTargets = new HashSet<(OntologyAddress Concept, string ContractId, string ContractVersion, BehaviorAssociationKind Kind)>();
         foreach (var declaration in overrides)
         {
             var target = declaration.Overrides!;
@@ -295,10 +324,38 @@ public static class OntologyBehaviorResolver
                     $"Override from '{declaration.Concept}' must identify exactly one applicable inherited association; found {matches.Length}.");
 
             var key = (target.Concept, target.Contract.Id, target.Contract.Version, target.Kind);
-            if (!overrideTargets.Add(key))
-                throw new InvalidOperationException($"Multiple declarations override the same inherited association '{target.Contract.Id}@{target.Contract.Version}'.");
+            if (!explicitTargets.Add(key))
+                throw new InvalidOperationException($"Multiple declarations override or exclude the same inherited association '{target.Contract.Id}@{target.Contract.Version}'.");
 
             suppressed.Add(matches[0]);
+        }
+
+        foreach (var declaration in exclusions)
+        {
+            foreach (var target in declaration.Excludes!)
+            {
+                if (!paths.TryGetValue(target.Concept, out var pathToTarget))
+                    throw new InvalidOperationException($"Exclusion target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
+
+                var declarationIndex = pathToTarget.ToList().FindIndex(address => address == declaration.Concept);
+                var targetIndex = pathToTarget.Count - 1;
+                if (declarationIndex < 0 || declarationIndex >= targetIndex)
+                    throw new InvalidOperationException($"Exclusion target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
+
+                var matches = applicable.Where(candidate =>
+                    candidate.Concept == target.Concept &&
+                    candidate.Contract == target.Contract &&
+                    candidate.Kind == target.Kind).ToArray();
+                if (matches.Length != 1)
+                    throw new InvalidOperationException(
+                        $"Exclusion from '{declaration.Concept}' must identify exactly one applicable inherited association; found {matches.Length}.");
+
+                var key = (target.Concept, target.Contract.Id, target.Contract.Version, target.Kind);
+                if (!explicitTargets.Add(key))
+                    throw new InvalidOperationException($"Multiple declarations override or exclude the same inherited association '{target.Contract.Id}@{target.Contract.Version}'.");
+
+                suppressed.Add(matches[0]);
+            }
         }
 
         var resolved = applicable
