@@ -288,9 +288,7 @@ public static class OntologyBehaviorResolver
                 group => group.Key,
                 group => group.Select(edge => edge.Target).Distinct().OrderBy(AddressKey, StringComparer.Ordinal).ToArray());
 
-        var paths = new Dictionary<OntologyAddress, IReadOnlyList<OntologyAddress>>();
-        var active = new HashSet<OntologyAddress>();
-        Visit(concept, [concept], parents, paths, active);
+        var paths = BuildCanonicalPaths(concept, parents);
 
         var applicable = declarations
             .Where(declaration => paths.ContainsKey(declaration.Concept))
@@ -405,46 +403,88 @@ public static class OntologyBehaviorResolver
             _ => false
         };
 
-    private static void Visit(
-        OntologyAddress current,
-        IReadOnlyList<OntologyAddress> path,
-        IReadOnlyDictionary<OntologyAddress, OntologyAddress[]> parents,
-        IDictionary<OntologyAddress, IReadOnlyList<OntologyAddress>> paths,
-        ISet<OntologyAddress> active)
+    private static Dictionary<OntologyAddress, IReadOnlyList<OntologyAddress>> BuildCanonicalPaths(
+        OntologyAddress root,
+        IReadOnlyDictionary<OntologyAddress, OntologyAddress[]> parents)
     {
-        if (!active.Add(current))
-            throw new InvalidOperationException($"Specialization cycle detected at '{current}'.");
-
-        if (!paths.TryGetValue(current, out var existing) ||
-            ComparePaths(path, existing) < 0)
-            paths[current] = Array.AsReadOnly(path.ToArray());
-
-        if (parents.TryGetValue(current, out var ancestors))
+        // First collect the reachable subgraph once. This bounds work by vertices and edges,
+        // rather than by the potentially exponential number of distinct inheritance paths.
+        var reachable = new HashSet<OntologyAddress>();
+        var pending = new Stack<OntologyAddress>();
+        pending.Push(root);
+        while (pending.Count > 0)
         {
-            foreach (var parent in ancestors)
+            var current = pending.Pop();
+            if (!reachable.Add(current))
+                continue;
+            if (parents.TryGetValue(current, out var directParents))
             {
-                var nextPath = path.Append(parent).ToArray();
-                Visit(parent, nextPath, parents, paths, active);
+                foreach (var parent in directParents)
+                    pending.Push(parent);
             }
         }
 
-        active.Remove(current);
-    }
-
-    private static int ComparePaths(IReadOnlyList<OntologyAddress> left, IReadOnlyList<OntologyAddress> right)
-    {
-        var length = left.Count.CompareTo(right.Count);
-        if (length != 0)
-            return length;
-
-        for (var index = 0; index < left.Count; index++)
+        // Kahn's algorithm detects any cycle in the reachable child-to-parent graph.
+        // It is iterative, so deep ontologies do not consume the call stack.
+        var incoming = reachable.ToDictionary(address => address, _ => 0);
+        foreach (var child in reachable)
         {
-            var comparison = string.Compare(AddressKey(left[index]), AddressKey(right[index]), StringComparison.Ordinal);
-            if (comparison != 0)
-                return comparison;
+            if (!parents.TryGetValue(child, out var directParents))
+                continue;
+            foreach (var parent in directParents)
+                if (reachable.Contains(parent))
+                    incoming[parent]++;
         }
 
-        return 0;
+        var acyclic = new Queue<OntologyAddress>(
+            incoming.Where(pair => pair.Value == 0)
+                .Select(pair => pair.Key)
+                .OrderBy(AddressKey, StringComparer.Ordinal));
+        var processed = 0;
+        while (acyclic.Count > 0)
+        {
+            var current = acyclic.Dequeue();
+            processed++;
+            if (!parents.TryGetValue(current, out var directParents))
+                continue;
+            foreach (var parent in directParents)
+            {
+                if (!incoming.TryGetValue(parent, out var count))
+                    continue;
+                count--;
+                incoming[parent] = count;
+                if (count == 0)
+                    acyclic.Enqueue(parent);
+            }
+        }
+
+        if (processed != reachable.Count)
+            throw new InvalidOperationException($"Specialization cycle detected in the inheritance graph reachable from '{root}'.");
+
+        // Breadth-first traversal chooses a shortest path. Since each node's parents
+        // are pre-sorted and the queue is FIFO, ties are resolved deterministically.
+        var paths = new Dictionary<OntologyAddress, IReadOnlyList<OntologyAddress>>
+        {
+            [root] = Array.AsReadOnly(new[] { root })
+        };
+        var queue = new Queue<OntologyAddress>();
+        queue.Enqueue(root);
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (!parents.TryGetValue(current, out var directParents))
+                continue;
+
+            foreach (var parent in directParents)
+            {
+                if (paths.ContainsKey(parent))
+                    continue;
+                paths[parent] = Array.AsReadOnly(paths[current].Append(parent).ToArray());
+                queue.Enqueue(parent);
+            }
+        }
+
+        return paths;
     }
 
     private static string AddressKey(OntologyAddress address) =>
