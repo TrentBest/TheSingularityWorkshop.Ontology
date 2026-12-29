@@ -540,4 +540,16 @@ public sealed class OntologyBehaviorResolverTests
                 new BehaviorResolutionContext(ExperienceId: "bunnies-fixture")));
     }
 
+
+    [Theory]
+    [InlineData(" locomotion.general", "1.0.0")]
+    [InlineData("locomotion.general ", "1.0.0")]
+    [InlineData("locomotion.general", " 1.0.0")]
+    [InlineData("locomotion.general", "1.0.0 ")]
+    public void Contract_reference_rejects_surrounding_whitespace(string id, string version)
+    {
+        var contract = new BehaviorContractReference(id, version);
+
+        Assert.Throws<ArgumentException>(() => contract.Validate());
+    }
 }
