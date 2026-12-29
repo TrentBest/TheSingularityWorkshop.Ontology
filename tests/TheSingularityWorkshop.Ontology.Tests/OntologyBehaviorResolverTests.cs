@@ -325,4 +325,140 @@ public sealed class OntologyBehaviorResolverTests
         Assert.Throws<ArgumentException>(() => emptyScope.Validate());
         Assert.Throws<ArgumentException>(() => emptyProvenance.Validate());
     }
+
+    [Fact]
+    public void Resolver_rejects_exclusion_target_outside_specialization_ancestry()
+    {
+        var animal = Concept("animal");
+        var fox = Concept("fox");
+        var rabbit = Concept("rabbit");
+        var declaration = Association(rabbit, "rabbit.special") with
+        {
+            Scope = "global",
+            Excludes = new[]
+            {
+                new BehaviorAssociationExclusion(
+                    fox,
+                    new BehaviorContractReference("locomotion.general", "1.0.0"),
+                    BehaviorAssociationKind.Behavior)
+            }
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [declaration],
+                new BehaviorResolutionContext(ExperienceId: "bunnies-fixture")));
+    }
+
+    [Fact]
+    public void Resolver_rejects_exclusion_without_exactly_one_applicable_target()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var declaration = Association(rabbit, "rabbit.special") with
+        {
+            Scope = "global",
+            Excludes = new[]
+            {
+                new BehaviorAssociationExclusion(
+                    animal,
+                    new BehaviorContractReference("locomotion.missing", "1.0.0"),
+                    BehaviorAssociationKind.Behavior)
+            }
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [declaration],
+                new BehaviorResolutionContext(ExperienceId: "bunnies-fixture")));
+    }
+
+    [Fact]
+    public void Resolver_requires_context_before_applying_explicit_exclusions()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var inherited = Association(animal, "locomotion.general") with { Scope = "global" };
+        var declaration = Association(rabbit, "rabbit.special") with
+        {
+            Scope = "global",
+            Excludes = new[]
+            {
+                new BehaviorAssociationExclusion(
+                    animal,
+                    new BehaviorContractReference("locomotion.general", "1.0.0"),
+                    BehaviorAssociationKind.Behavior)
+            }
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [inherited, declaration]));
+    }
+
+    [Fact]
+    public void Resolver_rejects_duplicate_target_across_override_and_exclusion()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var target = new BehaviorContractReference("locomotion.general", "1.0.0");
+        var inherited = Association(animal, target.Id) with { Scope = "global" };
+        var declaration = Association(rabbit, "rabbit.special") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(animal, target, BehaviorAssociationKind.Behavior),
+            Excludes = new[]
+            {
+                new BehaviorAssociationExclusion(animal, target, BehaviorAssociationKind.Behavior)
+            }
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [inherited, declaration],
+                new BehaviorResolutionContext(ExperienceId: "bunnies-fixture")));
+    }
+
+    [Fact]
+    public void Resolver_ignores_out_of_scope_exclusion_declarations()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var inherited = Association(animal, "locomotion.general") with { Scope = "global" };
+        var declaration = Association(rabbit, "rabbit.special") with
+        {
+            Scope = "experience:arena",
+            Excludes = new[]
+            {
+                new BehaviorAssociationExclusion(
+                    animal,
+                    new BehaviorContractReference("locomotion.general", "1.0.0"),
+                    BehaviorAssociationKind.Behavior)
+            }
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            rabbit, relationships, [inherited, declaration],
+            new BehaviorResolutionContext(ExperienceId: "habitat-sim"));
+
+        var result = Assert.Single(resolved);
+        Assert.Equal("locomotion.general", result.Association.Contract.Id);
+    }
+
 }
