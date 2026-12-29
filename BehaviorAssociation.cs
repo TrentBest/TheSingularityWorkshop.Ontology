@@ -305,9 +305,6 @@ public static class OntologyBehaviorResolver
         foreach (var declaration in overrides)
         {
             var target = declaration.Overrides!;
-            if (!paths.TryGetValue(target.Concept, out var pathToTarget))
-                throw new InvalidOperationException($"Override target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
-
             if (!IsAncestorOf(declaration.Concept, target.Concept, parents))
                 throw new InvalidOperationException($"Override target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
 
@@ -330,9 +327,6 @@ public static class OntologyBehaviorResolver
         {
             foreach (var target in declaration.Excludes!)
             {
-                if (!paths.TryGetValue(target.Concept, out var pathToTarget))
-                    throw new InvalidOperationException($"Exclusion target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
-
                 if (!IsAncestorOf(declaration.Concept, target.Concept, parents))
                     throw new InvalidOperationException($"Exclusion target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
 
