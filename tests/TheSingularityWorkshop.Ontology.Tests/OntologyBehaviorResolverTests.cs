@@ -82,6 +82,45 @@ public sealed class OntologyBehaviorResolverTests
     }
 
     [Fact]
+    public void Resolver_handles_exponential_path_dag_with_bounded_graph_traversal()
+    {
+        const int layers = 28;
+        var root = Concept("root");
+        var bottom = Concept("bottom");
+        var relationships = new List<OntologyRelationship>
+        {
+            new(root, OntologyBehaviorResolver.SpecializesPredicate, Concept("layer-27-a")),
+            new(root, OntologyBehaviorResolver.SpecializesPredicate, Concept("layer-27-b"))
+        };
+
+        relationships.Add(new OntologyRelationship(
+            Concept("layer-0-a"), OntologyBehaviorResolver.SpecializesPredicate, bottom));
+        relationships.Add(new OntologyRelationship(
+            Concept("layer-0-b"), OntologyBehaviorResolver.SpecializesPredicate, bottom));
+
+        for (var layer = 1; layer < layers; layer++)
+        {
+            foreach (var branch in new[] { "a", "b" })
+            foreach (var parentBranch in new[] { "a", "b" })
+            {
+                relationships.Add(new OntologyRelationship(
+                    Concept($"layer-{layer}-{branch}"),
+                    OntologyBehaviorResolver.SpecializesPredicate,
+                    Concept($"layer-{layer - 1}-{parentBranch}")));
+            }
+        }
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            root, relationships, [Association(bottom, "life.basic")]);
+
+        var result = Assert.Single(resolved);
+        Assert.Equal(layers + 2, result.InheritancePath.Count);
+        Assert.Equal(root, result.InheritancePath[0]);
+        Assert.Equal(Concept("layer-27-a"), result.InheritancePath[1]);
+        Assert.Equal(bottom, result.InheritancePath[^1]);
+    }
+
+    [Fact]
     public void Resolver_ignores_non_specialization_relationships()
     {
         var animal = Concept("animal");
