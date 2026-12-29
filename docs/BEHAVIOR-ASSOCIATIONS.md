@@ -237,3 +237,14 @@ A specialization may also explicitly exclude one inherited association without d
 Exclusions follow the same fail-closed ancestry and context rules as overrides: the declaring concept must be a descendant of the target; the target must identify exactly one applicable inherited declaration after scope filtering; and a resolution context is mandatory whenever an exclusion participates. Duplicate targets across overrides and exclusions are rejected. An exclusion suppresses only its named declaration, leaving sibling inheritance paths and unrelated requirements intact. Exclusions do not imply provider selection, dependency removal, or general precedence.
 
 Dependency closure remains a separate semantic design step. Ontology must not silently absorb provider-internal dependencies: those belong to the provider contract and FSM_COS composition boundary.
+
+## 13. Semantic prerequisites versus provider dependencies (2026-12-28)
+
+The word *dependency* describes two different graphs and must not collapse them:
+
+- **Semantic prerequisite:** a domain-level statement that one semantic requirement is meaningful or applicable only when another semantic requirement is present. If a real consumer needs this, it may be represented as a separately typed, versioned ontology relation between semantic contract identities. It must be explicit, explainable, scoped, and validated as semantic truth by the domain owner.
+- **Provider dependency:** an implementation-level requirement declared by a provider MicroBundle (for example, a provider needs another provider, a runtime service, or a compatible library). Ontology does not own or close this graph. Provider metadata and FSM_COS composition resolve it.
+
+The resolver in this package returns the semantic associations declared and inherited by a concept, after explicit scope and exact override/exclusion rules. It does not recursively add contract requirements, select providers, or calculate a provider dependency closure. `Required` means that the associated contract is a required semantic requirement for the applicable concept/context; it does not mean that Ontology recursively resolves every implementation dependency of a provider.
+
+Do not add a generic `requires-capability` shortcut until a consumer demonstrates a genuine semantic prerequisite and its identity, direction, scope, versioning, and cycle policy are agreed. The first Bunnies proof should establish the shared inherited contracts first. FSM_COS remains responsible for provider compatibility and implementation dependency composition.
