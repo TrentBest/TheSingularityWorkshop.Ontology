@@ -461,4 +461,83 @@ public sealed class OntologyBehaviorResolverTests
         Assert.Equal("locomotion.general", result.Association.Contract.Id);
     }
 
+
+    [Fact]
+    public void Resolver_requires_exact_contract_version_when_overriding()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var inherited = Association(animal, "locomotion.general") with
+        {
+            Contract = new BehaviorContractReference("locomotion.general", "2.0.0"),
+            Scope = "global"
+        };
+        var replacement = Association(rabbit, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                animal,
+                new BehaviorContractReference("locomotion.general", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [inherited, replacement],
+                new BehaviorResolutionContext(ExperienceId: "bunnies-fixture")));
+    }
+
+    [Fact]
+    public void Resolver_requires_exact_association_kind_when_overriding()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var inherited = Association(animal, "locomotion.general", BehaviorAssociationKind.Capability)
+            with { Scope = "global" };
+        var replacement = Association(rabbit, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                animal,
+                new BehaviorContractReference("locomotion.general", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [inherited, replacement],
+                new BehaviorResolutionContext(ExperienceId: "bunnies-fixture")));
+    }
+
+    [Fact]
+    public void Resolver_rejects_ambiguous_duplicate_inherited_declarations_for_override()
+    {
+        var animal = Concept("animal");
+        var rabbit = Concept("rabbit");
+        var first = Association(animal, "locomotion.general") with { Scope = "global" };
+        var duplicate = first with { Provenance = "fixture:duplicate-source" };
+        var replacement = Association(rabbit, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                animal,
+                new BehaviorContractReference("locomotion.general", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, animal)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, [first, duplicate, replacement],
+                new BehaviorResolutionContext(ExperienceId: "bunnies-fixture")));
+    }
+
 }
