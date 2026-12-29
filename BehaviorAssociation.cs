@@ -99,10 +99,10 @@ public sealed record BehaviorContractReference(string Id, string Version)
     /// <summary>Validates that the contract identity and version are present.</summary>
     public void Validate()
     {
-        if (string.IsNullOrWhiteSpace(Id))
-            throw new ArgumentException("Contract IDs are required.", nameof(Id));
-        if (string.IsNullOrWhiteSpace(Version))
-            throw new ArgumentException("Contract versions are required.", nameof(Version));
+        if (string.IsNullOrWhiteSpace(Id) || Id.Trim() != Id)
+            throw new ArgumentException("Contract IDs are required and cannot have surrounding whitespace.", nameof(Id));
+        if (string.IsNullOrWhiteSpace(Version) || Version.Trim() != Version)
+            throw new ArgumentException("Contract versions are required and cannot have surrounding whitespace.", nameof(Version));
     }
 }
 
