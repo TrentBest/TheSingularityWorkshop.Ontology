@@ -255,3 +255,7 @@ Do not add a generic `requires-capability` shortcut until a consumer demonstrate
 The resolver test suite now proves that an override target is exact across all three identity dimensions: declaring concept, contract ID plus version, and association kind. A version mismatch or kind mismatch is not treated as a partial match. If two applicable declarations share the same target identity (even when their provenance differs), the resolver rejects the override as ambiguous rather than suppressing both or selecting one by input order.
 
 These checks preserve the same fail-closed rule used for missing and out-of-ancestry targets. They do not establish a general conflict-resolution or precedence policy for two independent requirements that happen to use the same contract identity; that broader policy still requires a domain-backed contract decision.
+
+## 15. Canonical contract identity whitespace (2026-12-28)
+
+Contract IDs and exact version strings are opaque, case-sensitive identity values, but they must be non-empty and have no leading or trailing whitespace. This prevents visually identical references from silently becoming different identities during exact override/exclusion matching. The resolver does not trim or rewrite caller-supplied IDs or versions; malformed values fail validation at the boundary.
