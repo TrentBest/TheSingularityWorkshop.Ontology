@@ -552,4 +552,78 @@ public sealed class OntologyBehaviorResolverTests
 
         Assert.Throws<ArgumentException>(() => contract.Validate());
     }
+
+    [Fact]
+    public void Resolver_accepts_override_when_declaring_branch_is_not_the_canonical_shortest_path()
+    {
+        var rabbit = Concept("rabbit");
+        var shortBranch = Concept("short-branch");
+        var longBranch = Concept("long-branch");
+        var middle = Concept("middle");
+        var sharedAncestor = Concept("shared-ancestor");
+
+        var inherited = Association(sharedAncestor, "locomotion.general") with { Scope = "global" };
+        var replacement = Association(longBranch, "locomotion.rabbit-specific") with
+        {
+            Scope = "global",
+            Overrides = new BehaviorAssociationOverride(
+                sharedAncestor,
+                new BehaviorContractReference("locomotion.general", "1.0.0"),
+                BehaviorAssociationKind.Behavior)
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, shortBranch),
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, longBranch),
+            new OntologyRelationship(shortBranch, OntologyBehaviorResolver.SpecializesPredicate, sharedAncestor),
+            new OntologyRelationship(longBranch, OntologyBehaviorResolver.SpecializesPredicate, middle),
+            new OntologyRelationship(middle, OntologyBehaviorResolver.SpecializesPredicate, sharedAncestor)
+        };
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            rabbit, relationships, [inherited, replacement],
+            new BehaviorResolutionContext(ExperienceId: "bunnies-fixture"));
+
+        var result = Assert.Single(resolved);
+        Assert.Equal("locomotion.rabbit-specific", result.Association.Contract.Id);
+        Assert.Equal(new[] { rabbit, longBranch }, result.InheritancePath);
+    }
+
+    [Fact]
+    public void Resolver_accepts_exclusion_when_declaring_branch_is_not_the_canonical_shortest_path()
+    {
+        var rabbit = Concept("rabbit");
+        var shortBranch = Concept("short-branch");
+        var longBranch = Concept("long-branch");
+        var middle = Concept("middle");
+        var sharedAncestor = Concept("shared-ancestor");
+
+        var inherited = Association(sharedAncestor, "locomotion.general") with { Scope = "global" };
+        var exclusion = Association(longBranch, "perception.special") with
+        {
+            Scope = "global",
+            Excludes = new[]
+            {
+                new BehaviorAssociationExclusion(
+                    sharedAncestor,
+                    new BehaviorContractReference("locomotion.general", "1.0.0"),
+                    BehaviorAssociationKind.Behavior)
+            }
+        };
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, shortBranch),
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, longBranch),
+            new OntologyRelationship(shortBranch, OntologyBehaviorResolver.SpecializesPredicate, sharedAncestor),
+            new OntologyRelationship(longBranch, OntologyBehaviorResolver.SpecializesPredicate, middle),
+            new OntologyRelationship(middle, OntologyBehaviorResolver.SpecializesPredicate, sharedAncestor)
+        };
+
+        var resolved = OntologyBehaviorResolver.Resolve(
+            rabbit, relationships, [inherited, exclusion],
+            new BehaviorResolutionContext(ExperienceId: "bunnies-fixture"));
+
+        Assert.Equal(new[] { "perception.special" }, resolved.Select(item => item.Association.Contract.Id));
+        Assert.Equal(new[] { rabbit, longBranch }, Assert.Single(resolved).InheritancePath);
+    }
 }
