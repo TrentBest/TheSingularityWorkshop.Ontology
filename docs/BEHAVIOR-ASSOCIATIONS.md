@@ -248,3 +248,10 @@ The word *dependency* describes two different graphs and must not collapse them:
 The resolver in this package returns the semantic associations declared and inherited by a concept, after explicit scope and exact override/exclusion rules. It does not recursively add contract requirements, select providers, or calculate a provider dependency closure. `Required` means that the associated contract is a required semantic requirement for the applicable concept/context; it does not mean that Ontology recursively resolves every implementation dependency of a provider.
 
 Do not add a generic `requires-capability` shortcut until a consumer demonstrates a genuine semantic prerequisite and its identity, direction, scope, versioning, and cycle policy are agreed. The first Bunnies proof should establish the shared inherited contracts first. FSM_COS remains responsible for provider compatibility and implementation dependency composition.
+
+
+## 14. Exact override identity and ambiguity tests (2026-12-28)
+
+The resolver test suite now proves that an override target is exact across all three identity dimensions: declaring concept, contract ID plus version, and association kind. A version mismatch or kind mismatch is not treated as a partial match. If two applicable declarations share the same target identity (even when their provenance differs), the resolver rejects the override as ambiguous rather than suppressing both or selecting one by input order.
+
+These checks preserve the same fail-closed rule used for missing and out-of-ancestry targets. They do not establish a general conflict-resolution or precedence policy for two independent requirements that happen to use the same contract identity; that broader policy still requires a domain-backed contract decision.
