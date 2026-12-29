@@ -259,3 +259,8 @@ These checks preserve the same fail-closed rule used for missing and out-of-ance
 ## 15. Canonical contract identity whitespace (2026-12-28)
 
 Contract IDs and exact version strings are opaque, case-sensitive identity values, but they must be non-empty and have no leading or trailing whitespace. This prevents visually identical references from silently becoming different identities during exact override/exclusion matching. The resolver does not trim or rewrite caller-supplied IDs or versions; malformed values fail validation at the boundary.
+
+
+## 16. Multiple-inheritance ancestry validation (2026-12-28)
+
+Override and exclusion ancestry is validated against graph reachability from the declaring concept, not by inspecting the single canonical inheritance path selected for explanation. In a multiple-inheritance graph, the shortest deterministic path to a shared ancestor may pass through a different parent branch than the branch carrying the override or exclusion declaration. That does not make the declaration invalid: the target is still an ancestor of the declaring concept. Resolution continues to report one canonical path for each included association, while exact suppression targets are validated independently against the full reachable specialization graph.
