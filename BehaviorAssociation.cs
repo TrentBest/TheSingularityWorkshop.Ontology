@@ -310,9 +310,7 @@ public static class OntologyBehaviorResolver
             if (!paths.TryGetValue(target.Concept, out var pathToTarget))
                 throw new InvalidOperationException($"Override target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
 
-            var declarationIndex = pathToTarget.ToList().FindIndex(address => address == declaration.Concept);
-            var targetIndex = pathToTarget.Count - 1;
-            if (declarationIndex < 0 || declarationIndex >= targetIndex)
+            if (!IsAncestorOf(declaration.Concept, target.Concept, parents))
                 throw new InvalidOperationException($"Override target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
 
             var matches = applicable.Where(candidate =>
@@ -337,9 +335,7 @@ public static class OntologyBehaviorResolver
                 if (!paths.TryGetValue(target.Concept, out var pathToTarget))
                     throw new InvalidOperationException($"Exclusion target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
 
-                var declarationIndex = pathToTarget.ToList().FindIndex(address => address == declaration.Concept);
-                var targetIndex = pathToTarget.Count - 1;
-                if (declarationIndex < 0 || declarationIndex >= targetIndex)
+                if (!IsAncestorOf(declaration.Concept, target.Concept, parents))
                     throw new InvalidOperationException($"Exclusion target '{target.Concept}' is not an ancestor of '{declaration.Concept}'.");
 
                 var matches = applicable.Where(candidate =>
@@ -371,6 +367,32 @@ public static class OntologyBehaviorResolver
             .ToArray();
 
         return Array.AsReadOnly(resolved);
+    }
+
+    private static bool IsAncestorOf(
+        OntologyAddress descendant,
+        OntologyAddress ancestor,
+        IReadOnlyDictionary<OntologyAddress, OntologyAddress[]> parents)
+    {
+        var pending = new Stack<OntologyAddress>();
+        var visited = new HashSet<OntologyAddress>();
+        pending.Push(descendant);
+
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            if (!visited.Add(current))
+                continue;
+            if (current == ancestor)
+                return true;
+            if (parents.TryGetValue(current, out var directParents))
+            {
+                foreach (var parent in directParents)
+                    pending.Push(parent);
+            }
+        }
+
+        return false;
     }
 
     private static bool IsInScope(BehaviorAssociationScope scope, BehaviorResolutionContext context) =>
