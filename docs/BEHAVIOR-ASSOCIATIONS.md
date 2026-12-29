@@ -264,3 +264,8 @@ Contract IDs and exact version strings are opaque, case-sensitive identity value
 ## 16. Multiple-inheritance ancestry validation (2026-12-28)
 
 Override and exclusion ancestry is validated against graph reachability from the declaring concept, not by inspecting the single canonical inheritance path selected for explanation. In a multiple-inheritance graph, the shortest deterministic path to a shared ancestor may pass through a different parent branch than the branch carrying the override or exclusion declaration. That does not make the declaration invalid: the target is still an ancestor of the declaring concept. Resolution continues to report one canonical path for each included association, while exact suppression targets are validated independently against the full reachable specialization graph.
+
+
+## 17. Bounded inheritance graph traversal (2026-12-28)
+
+Resolution first collects the specialization subgraph reachable from the requested concept, then checks it for cycles with an iterative topological pass, and finally computes one canonical shortest explanation path per reachable concept with breadth-first traversal. The work is bounded by the reachable graph's vertices and edges (O(V + E), excluding deterministic sorting), rather than by the number of distinct paths, which can be exponential in a compact multiple-inheritance DAG. Equal-length paths are selected deterministically by the sorted child-to-parent adjacency order and FIFO breadth-first traversal. Deep graphs do not require recursive call-stack growth.
