@@ -114,10 +114,12 @@ public sealed class OntologyBehaviorResolverTests
             root, relationships, [Association(bottom, "life.basic")]);
 
         var result = Assert.Single(resolved);
-        Assert.Equal(layers + 2, result.InheritancePath.Count);
-        Assert.Equal(root, result.InheritancePath[0]);
-        Assert.Equal(Concept("layer-27-a"), result.InheritancePath[1]);
-        Assert.Equal(bottom, result.InheritancePath[^1]);
+        var expectedPath = new List<OntologyAddress> { root };
+        for (var layer = layers - 1; layer >= 0; layer--)
+            expectedPath.Add(Concept($"layer-{layer}-a"));
+        expectedPath.Add(bottom);
+
+        Assert.Equal(expectedPath, result.InheritancePath);
     }
 
     [Fact]
