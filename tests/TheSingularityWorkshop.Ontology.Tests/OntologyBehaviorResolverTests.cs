@@ -82,6 +82,25 @@ public sealed class OntologyBehaviorResolverTests
     }
 
     [Fact]
+    public void Resolver_rejects_cycle_reachable_through_one_multiple_inheritance_branch()
+    {
+        var rabbit = Concept("rabbit");
+        var healthyBranch = Concept("healthy-branch");
+        var cyclicBranch = Concept("cyclic-branch");
+        var cyclePartner = Concept("cycle-partner");
+        var relationships = new[]
+        {
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, healthyBranch),
+            new OntologyRelationship(rabbit, OntologyBehaviorResolver.SpecializesPredicate, cyclicBranch),
+            new OntologyRelationship(cyclicBranch, OntologyBehaviorResolver.SpecializesPredicate, cyclePartner),
+            new OntologyRelationship(cyclePartner, OntologyBehaviorResolver.SpecializesPredicate, cyclicBranch)
+        };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            OntologyBehaviorResolver.Resolve(rabbit, relationships, []));
+    }
+
+    [Fact]
     public void Resolver_handles_exponential_path_dag_with_bounded_graph_traversal()
     {
         const int layers = 28;
