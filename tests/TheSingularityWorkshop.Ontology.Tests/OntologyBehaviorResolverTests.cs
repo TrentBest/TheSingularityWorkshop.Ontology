@@ -15,6 +15,32 @@ public sealed class OntologyBehaviorResolverTests
             BehaviorContractRequirement.Required, "experience:any", "fixture:bunnies");
 
     [Fact]
+    public void Resolver_orders_same_identity_declarations_independently_of_input_order()
+    {
+        var rabbit = Concept("rabbit");
+        var required = Association(rabbit, "locomotion.general") with
+        {
+            Scope = "global",
+            Requirement = BehaviorContractRequirement.Required,
+            Provenance = "fixture:z-source"
+        };
+        var optional = Association(rabbit, "locomotion.general") with
+        {
+            Scope = "global",
+            Requirement = BehaviorContractRequirement.Optional,
+            Provenance = "fixture:a-source"
+        };
+
+        var forward = OntologyBehaviorResolver.Resolve(rabbit, [], [required, optional]);
+        var reverse = OntologyBehaviorResolver.Resolve(rabbit, [], [optional, required]);
+
+        Assert.Equal(forward.Select(item => item.Association), reverse.Select(item => item.Association));
+        Assert.Equal(
+            new[] { BehaviorContractRequirement.Optional, BehaviorContractRequirement.Required },
+            forward.Select(item => item.Association.Requirement));
+    }
+
+    [Fact]
     public void Resolver_inherits_explicitly_declared_contracts_without_copying_them()
     {
         var animal = Concept("animal");
