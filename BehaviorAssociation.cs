@@ -356,6 +356,15 @@ public static class OntologyBehaviorResolver
             .ThenBy(item => item.Association.Kind)
             .ThenBy(item => AddressKey(item.Association.Concept), StringComparer.Ordinal)
             .ThenBy(item => item.Association.Scope, StringComparer.Ordinal)
+            .ThenBy(item => item.Association.Requirement)
+            .ThenBy(item => item.Association.Provenance, StringComparer.Ordinal)
+            .ThenBy(item => item.Association.Overrides?.ToString(), StringComparer.Ordinal)
+            .ThenBy(item => string.Join("|", (item.Association.Excludes ?? Array.Empty<BehaviorAssociationExclusion>())
+                .OrderBy(exclusion => AddressKey(exclusion.Concept), StringComparer.Ordinal)
+                .ThenBy(exclusion => exclusion.Contract.Id, StringComparer.Ordinal)
+                .ThenBy(exclusion => exclusion.Contract.Version, StringComparer.Ordinal)
+                .ThenBy(exclusion => exclusion.Kind)
+                .Select(exclusion => $"{AddressKey(exclusion.Concept)}:{exclusion.Contract.Id}@{exclusion.Contract.Version}:{exclusion.Kind}")), StringComparer.Ordinal)
             .ToArray();
 
         return Array.AsReadOnly(resolved);
